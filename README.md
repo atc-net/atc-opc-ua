@@ -27,6 +27,11 @@ A .NET library and CLI tool for OPC UA: connect to servers, read and write nodes
 - [Browsing the address space](#browsing-the-address-space)
 - [Scanning the address space](#scanning-the-address-space)
   - [Comparing two scans](#comparing-two-scans)
+- [Simulating a PLC](#simulating-a-plc)
+  - [The layout file](#the-layout-file)
+    - [Data types: built-in and your own](#data-types-built-in-and-your-own)
+    - [Arrays and structures](#arrays-and-structures)
+    - [Mistakes in a layout](#mistakes-in-a-layout)
 - [Samples](#samples)
 - [CLI Tool](#cli-tool)
   - [Installation](#installation)
@@ -735,6 +740,91 @@ var deleted = comparison.DeletedNodes.Where(x => !skipped.Contains(x.NodeId));
 ```
 
 A node in `SkippedNodeIds` can also be one whose children couldn't be browsed; nodes below it are missing from the scan too.
+
+# Simulating a PLC
+
+`Atc.Opc.Ua.Simulation` is an OPC UA server that looks like a PLC: its address space comes from a **layout** file, and what changes, from a **rules** file.
+
+## The layout file
+
+A layout describes the address space: its namespaces, its data types, and the tree of objects and variables under the server's Objects folder.
+
+```json
+{
+  "namespaces": [ "urn:atc:sim:plant" ],
+  "dataTypes": [
+    { "name": "Motor", "kind": "Structure", "nodeId": "ns=2;s=MotorType",
+      "fields": [ { "name": "Speed", "type": "Float" }, { "name": "Running", "type": "Boolean" } ] },
+    { "name": "OperatingState", "kind": "Enum", "nodeId": "ns=2;s=OperatingState",
+      "values": { "Stop": 4, "Run": 8 } }
+  ],
+  "nodes": [
+    { "object": "Line", "nodeId": "ns=2;s=Line", "children": [
+      { "variable": "state", "nodeId": "ns=2;s=Line.state", "dataType": "OperatingState", "initialValue": "Run" },
+      { "variable": "temperature", "nodeId": "ns=2;s=Line.temperature", "dataType": "Float", "initialValue": 21.5 },
+      { "variable": "pump", "nodeId": "ns=2;s=Line.pump", "dataType": "Motor",
+        "arrayOf": { "count": 2, "name": "pump[{i}]" }, "initialValue": { "Speed": 0, "Running": false } }
+    ] }
+  ]
+}
+```
+
+- **Namespaces:** the first entry is `ns=2`, the next `ns=3`, and so on; `ns=0` is OPC UA's own and `ns=1` the server's. The server numbers them the same way, so a NodeId a layout gives a node, e.g. `ns=2;s=Line`, is the one a client reads it by. A NodeId names its namespace by index, `ns=2;s=Line`, or by URI, `nsu=urn:atc:sim:plant;s=Line`.
+- **Nodes:** the key says what a node is, and holds its name: `"object": "Line"` or `"variable": "temperature"`. An object holds objects and variables; a variable holds only variables.
+- **NodeIds** are written out exactly, also S7-style ones with quotes and spaces, e.g. `ns=4;s="Root.Objects.Line"`. Each node has its own.
+- **Comments** (`//`) and trailing commas are allowed; property names are case-sensitive.
+
+### Data types: built-in and your own
+
+A variable's `dataType`, and a structure field's `type`, is either a **built-in type** or the **name of a data type of your own**, declared in `dataTypes`.
+
+| Built-in type | Values | `initialValue`, e.g. |
+|---|---|---|
+| `Boolean` | `true` or `false` | `true` |
+| `SByte` | -128 to 127 | `-5` |
+| `Byte` | 0 to 255 | `200` |
+| `Int16` | -32,768 to 32,767 | `-300` |
+| `UInt16` | 0 to 65,535 | `60000` |
+| `Int32` | -2,147,483,648 to 2,147,483,647 | `-70000` |
+| `UInt32` | 0 to 4,294,967,295 | `4000000000` |
+| `Int64` | 64-bit whole numbers | `-5000000000` |
+| `UInt64` | 64-bit whole numbers from 0 | `10000000000000000000` |
+| `Float` | 32-bit floating point | `21.5` |
+| `Double` | 64-bit floating point | `2.25` |
+| `String` | text | `"m/s"` |
+| `DateTime` | a date and time, as text | `"2026-11-26T07:45:30Z"` |
+
+Your own data types, in `dataTypes`, each with a `name` (not a built-in type's), a `kind` and a `nodeId`:
+
+- **`"kind": "Structure"`**: named `fields`, each of a built-in type or another of your data types, e.g. a `Motor` with `Speed` and `Running`. A field can be a structure itself, e.g. a `DTL` timestamp in a `Clock`; a structure can't contain itself. Its `initialValue` is an object with some or all of its fields, e.g. `{ "Speed": 0, "Running": false }`. Each structure also gets a node of its own, its **encoding**, which tells a client how the structure's values are packed. Its NodeId is `<nodeId>.DefaultBinary`, e.g. `ns=2;s=MotorType.DefaultBinary`, after OPC UA's name for values packed as bytes, `Default Binary`; no node in the layout can have that NodeId.
+- **`"kind": "Enum"`**: named integer `values`, e.g. `{ "Stop": 4, "Run": 8 }`. Its `initialValue` is a name, `"Run"`, or a number, `8`. Each enum also gets a node of its own, its **`EnumValues`**, which lists its values for a client. Its NodeId is `<nodeId>.EnumValues`, e.g. `ns=2;s=OperatingState.EnumValues`; no node in the layout can have that NodeId either.
+
+### Arrays and structures
+
+`"arrayOf": { "count": 2, "name": "pump[{i}]" }` makes a variable an array, with one child variable per element: `pump[0]` and `pump[1]`. A structure variable gets one child variable per field, and a field that's a structure gets its own children in turn. The simulator creates these children; you don't write them. Each child's NodeId is its parent's, with `.` and its name added:
+
+| Node | NodeId |
+|---|---|
+| `pump` | `ns=2;s=Line.pump` |
+| `pump[0]` | `ns=2;s=Line.pump.pump[0]` |
+| `pump[0]` → `Speed` | `ns=2;s=Line.pump.pump[0].Speed` |
+| An S7-style parent, `ns=4;s="Root.pump"` | `ns=4;s="Root.pump.pump[0]"`, inside the quotes |
+| A numeric parent, `ns=2;i=1001` | `ns=2;s=1001.pump[0]` |
+
+An array's `initialValue` is one value for every element, or a list with one value per element, e.g. `[ 1.5, 2.5 ]`. A structure's children start with their field's value: with `[ { "Speed": 1.5 }, { "Speed": 2.5 } ]`, `pump[1]` → `Speed` starts at `2.5`.
+
+### Mistakes in a layout
+
+The simulator checks the layout before it starts, and lists every problem with its place in the file:
+
+```text
+plant.layout.json isn't a valid layout:
+  $.nodes[0].children[1].dataType: 'Floatt' is neither a built-in type (e.g. Float, Int32, String) nor a name in dataTypes.
+  $.nodes[0].children[2].initialValue: 300 isn't a valid Byte (a number in its range).
+  $.nodes[1].nodeId: 'ns=2;s=Line.pump.pump[1]' is already used by $.nodes[0].children[2] (element pump[1]).
+```
+
+In code, a layout with mistakes throws a `SimulationFileException`. Its `Errors` list every problem: where it is (`JsonPath`) and what's wrong (`Message`).
 
 # Samples
 
