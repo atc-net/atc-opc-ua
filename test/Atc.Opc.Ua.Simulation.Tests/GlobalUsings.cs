@@ -1,7 +1,14 @@
+global using System.Net;
+global using System.Net.Sockets;
 global using System.Text.Json;
+global using Atc.Opc.Ua.Services;
 global using Atc.Opc.Ua.Simulation.Layout;
 global using Atc.Opc.Ua.Simulation.Layout.Models;
 global using Atc.Opc.Ua.Simulation.Layout.NodeSet;
 global using Atc.Opc.Ua.Simulation.Layout.Reading;
 global using Atc.Opc.Ua.Simulation.Layout.Resolving;
+global using Atc.Opc.Ua.Simulation.Server;
+global using Microsoft.Extensions.Logging;
+global using Microsoft.Extensions.Logging.Abstractions;
+global using Microsoft.Extensions.Logging.Testing;
 global using Opc.Ua;

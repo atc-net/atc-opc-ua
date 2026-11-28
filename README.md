@@ -32,6 +32,7 @@ A .NET library and CLI tool for OPC UA: connect to servers, read and write nodes
     - [Data types: built-in and your own](#data-types-built-in-and-your-own)
     - [Arrays and structures](#arrays-and-structures)
     - [Mistakes in a layout](#mistakes-in-a-layout)
+  - [Running the simulator](#running-the-simulator)
 - [Samples](#samples)
 - [CLI Tool](#cli-tool)
   - [Installation](#installation)
@@ -769,7 +770,7 @@ A layout describes the address space: its namespaces, its data types, and the tr
 }
 ```
 
-- **Namespaces:** the first entry is `ns=2`, the next `ns=3`, and so on; `ns=0` is OPC UA's own and `ns=1` the server's. The server numbers them the same way, so a NodeId a layout gives a node, e.g. `ns=2;s=Line`, is the one a client reads it by. A NodeId names its namespace by index, `ns=2;s=Line`, or by URI, `nsu=urn:atc:sim:plant;s=Line`.
+- **Namespaces:** the first entry is `ns=2`, the next `ns=3`, and so on; `ns=0` is OPC UA's own and `ns=1` the server's. The server numbers them the same way, and stops with an error if they differ, so a NodeId a layout gives a node, e.g. `ns=2;s=Line`, is the one a client reads it by. A NodeId names its namespace by index, `ns=2;s=Line`, or by URI, `nsu=urn:atc:sim:plant;s=Line`.
 - **Nodes:** the key says what a node is, and holds its name: `"object": "Line"` or `"variable": "temperature"`. An object holds objects and variables; a variable holds only variables.
 - **NodeIds** are written out exactly, also S7-style ones with quotes and spaces, e.g. `ns=4;s="Root.Objects.Line"`. Each node has its own.
 - **Comments** (`//`) and trailing commas are allowed; property names are case-sensitive.
@@ -825,6 +826,33 @@ plant.layout.json isn't a valid layout:
 ```
 
 In code, a layout with mistakes throws a `SimulationFileException`. Its `Errors` list every problem: where it is (`JsonPath`) and what's wrong (`Message`).
+
+## Running the simulator
+
+`OpcUaSimulator` runs the server in your own process:
+
+```csharp
+await using var simulator = new OpcUaSimulator(
+    new OpcUaSimulatorOptions { LayoutPath = "plant.layout.json" },
+    loggerFactory);
+
+await simulator.StartAsync(cancellationToken);
+
+// Clients connect to opc.tcp://<machine name>:4840, or opc.tcp://localhost:4840 on the same machine
+
+await simulator.StopAsync(cancellationToken);
+```
+
+`StartAsync` reads the layout before anything else, so a layout with mistakes throws before a port is opened. It returns once clients can connect. `StopAsync` disconnects the clients and frees the port; disposing the simulator does the same.
+
+| Option | Default | What it is |
+|---|---|---|
+| `LayoutPath` | (required) | The layout file. |
+| `Port` | `4840` | The port the server listens on, on every network interface. |
+| `HostNames` | the machine's name and `localhost` | The names clients reach the server by, e.g. `host.docker.internal` for a client in a container on the same machine. They're in the server's endpoint URLs and on its certificate. |
+| `PkiPath` | `Atc.Opc.Ua.Simulation/pki` in the user's local application data | The folder of the server's certificates. |
+
+The server has one endpoint, without security, for anonymous clients. It makes its certificate on its first start. When a host name is added later, it makes a new one with every host name, and logs a warning.
 
 # Samples
 
