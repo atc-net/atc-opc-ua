@@ -1051,6 +1051,8 @@ var nodeVariable = await client.ReadNodeVariableAsync(nodeId, includeSampleValue
 
 **A child node that doesn't exist or may not be read is skipped** with a warning, instead of failing the whole read or scan. Any other failure, e.g. a dropped connection, still fails it.
 
+**The variable depth counts as documented.** `nodeVariableReadDepth`, the scanner's `VariableDepth` and the CLI's `--variable-depth` and `--node-variable-read-depth` are how many levels of child variables are read below an object's own variables, or below the variable a read starts at. In 3.x, an object read with depth 0 returned none of its variables, and from depth 2 up each level counted twice, so depth 3 read as deep as depth 2. Depths 1 and 2 read the same as before.
+
 **Array values are JSON text,** e.g. `[1,2]` and `["a","b;c"]`, in sample values, subscription values and method results. 3.x used `{1|2}`, which couldn't be read back when an element contained `|`. A Byte array is `[1,255]` like any other array, and an XmlElement array holds the elements' XML.
 
 **Method results are formatted like sample values:** with the invariant culture, dates and times in the round-trip format `O`, and arrays as JSON. 3.x used the machine's culture, and `System.Int32[]` for an array.

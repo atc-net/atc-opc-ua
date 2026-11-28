@@ -346,18 +346,15 @@ public partial class OpcUaClient
     /// Must not be <see langword="null"/>.
     /// </param>
     /// <param name="variableLevel">
-    /// Current recursion depth (0 = root variable). Used to decide whether the
-    /// maximum depth (<paramref name="nodeVariableReadDepth"/>) has been reached
-    /// when processing grandchildren further down the call chain.
+    /// The level of <paramref name="currentNode"/>: 0 for the variable a read starts at, or an object's own
+    /// variable. Its children are one level below it.
     /// </param>
     /// <param name="includeSampleValues">
     /// <see langword="true"/> to attempt reading a sample <see cref="DataValue"/>
     /// for each discovered child variable; otherwise the value is omitted.
     /// </param>
     /// <param name="nodeVariableReadDepth">
-    /// Maximum recursion depth allowed for variable nodes. When
-    /// <paramref name="variableLevel"/> equals or exceeds this value, no further browsing
-    /// is performed.
+    /// How many levels of child variables to read: a child at a level above this value isn't read.
     /// </param>
     /// <param name="cancellationToken">Cancellation token for the operation</param>
     /// <returns>A task that completes once all child variables (up to the
@@ -460,7 +457,7 @@ public partial class OpcUaClient
         {
             await ReadChildNodesFromNodeVariableAsync(
                 nodeVariable,
-                variableLevel: 1,
+                variableLevel: 0,
                 includeSampleValue,
                 nodeVariableReadDepth,
                 cancellationToken);
@@ -582,17 +579,14 @@ public partial class OpcUaClient
                     break;
                 }
 
-                // Respect variable depth to avoid excessive scanning
-                if (nodeVariableReadDepth > 0)
-                {
-                    await HandleVariableChildAsync(
-                        currentNode,
-                        variableLevel: 0,
-                        includeSampleValues,
-                        nodeVariableReadDepth,
-                        result.NodeId.ToString(),
-                        cancellationToken);
-                }
+                // An object's own variables are level 0; the variable depth limits only their child variables
+                await HandleVariableChildAsync(
+                    currentNode,
+                    variableLevel: 0,
+                    includeSampleValues,
+                    nodeVariableReadDepth,
+                    result.NodeId.ToString(),
+                    cancellationToken);
 
                 break;
             default:
@@ -676,12 +670,12 @@ public partial class OpcUaClient
     /// The node (either <see cref="NodeObject"/> or <see cref="NodeVariable"/>) that becomes
     /// the parent of the new variable.
     /// </param>
-    /// <param name="variableLevel">Current recursion depth.</param>
+    /// <param name="variableLevel">The variable's level: 0 for an object's own variable.</param>
     /// <param name="includeSampleValues">
     /// <see langword="true"/> to read a sample value for the variable;
     /// otherwise the value is omitted.
     /// </param>
-    /// <param name="maxReadDepth">Maximum recursion depth allowed for variable nodes.</param>
+    /// <param name="maxReadDepth">How many levels of child variables to read.</param>
     /// <param name="childNodeId">The OPC UA node‑id of the child variable.</param>
     /// <param name="cancellationToken">Cancellation token for the operation</param>
     /// <returns>A task that completes when the variable (and optionally its
@@ -735,11 +729,11 @@ public partial class OpcUaClient
             parentNode.NodeVariables.Add(nodeVariable);
         }
 
-        if (variableLevel <= maxReadDepth)
+        if (variableLevel < maxReadDepth)
         {
             await ReadChildNodesFromNodeVariableAsync(
                 nodeVariable,
-                variableLevel: variableLevel + 1,
+                variableLevel,
                 includeSampleValues,
                 maxReadDepth,
                 cancellationToken);
