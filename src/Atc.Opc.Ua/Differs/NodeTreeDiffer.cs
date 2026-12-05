@@ -25,8 +25,8 @@ public static class NodeTreeDiffer
         NodeBase? currentRoot,
         NodeBase? previousRoot)
     {
-        var currentById = IndexByNodeId(Flatten(currentRoot));
-        var previousById = IndexByNodeId(Flatten(previousRoot));
+        var currentById = IndexByNodeId(currentRoot?.SelfAndDescendants() ?? []);
+        var previousById = IndexByNodeId(previousRoot?.SelfAndDescendants() ?? []);
 
         var deleted = new List<NodeBase>();
         var added = new List<NodeBase>();
@@ -73,50 +73,5 @@ public static class NodeTreeDiffer
         }
 
         return byNodeId;
-    }
-
-    private static IEnumerable<NodeBase> Flatten(NodeBase? root)
-    {
-        if (root is null)
-        {
-            return [];
-        }
-
-        var list = new List<NodeBase>();
-        Traverse(root, list);
-        return list;
-    }
-
-    private static void Traverse(
-        NodeBase node,
-        ICollection<NodeBase> output)
-    {
-        output.Add(node);
-
-        switch (node)
-        {
-            case NodeObject obj:
-            {
-                foreach (var no in obj.NodeObjects)
-                {
-                    Traverse(no, output);
-                }
-
-                foreach (var nv in obj.NodeVariables)
-                {
-                    Traverse(nv, output);
-                }
-
-                break;
-            }
-
-            case NodeVariable var:
-                foreach (var nv in var.NodeVariables)
-                {
-                    Traverse(nv, output);
-                }
-
-                break;
-        }
     }
 }

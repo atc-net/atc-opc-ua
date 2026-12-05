@@ -56,6 +56,28 @@ public abstract class NodeBase
     /// </summary>
     public IList<NodeVariable> NodeVariables { get; } = new List<NodeVariable>();
 
+    /// <summary>
+    /// Gets the nodes directly under this one: its child variables. An object puts its child objects first.
+    /// </summary>
+    /// <returns>The child nodes.</returns>
+    public virtual IEnumerable<NodeBase> GetChildren()
+        => NodeVariables;
+
+    /// <summary>
+    /// Gets this node, then every node under it, each one before its children, e.g. to go through every node of a
+    /// scan.
+    /// </summary>
+    /// <returns>The nodes.</returns>
+    public IEnumerable<NodeBase> SelfAndDescendants()
+    {
+        yield return this;
+
+        foreach (var node in GetChildren().SelectMany(child => child.SelfAndDescendants()))
+        {
+            yield return node;
+        }
+    }
+
     /// <inheritdoc/>
     public override string ToString() =>
         $"{nameof(ParentNodeId)}: {ParentNodeId}, " +

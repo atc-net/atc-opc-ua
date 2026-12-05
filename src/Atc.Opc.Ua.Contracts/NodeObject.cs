@@ -34,6 +34,13 @@ public class NodeObject : NodeBase
     public IList<NodeObject> NodeObjects { get; } = new List<NodeObject>();
 
     /// <summary>
+    /// Gets the nodes directly under this object: its child objects, then its child variables.
+    /// </summary>
+    /// <returns>The child nodes.</returns>
+    public override IEnumerable<NodeBase> GetChildren()
+        => [.. NodeObjects, .. NodeVariables];
+
+    /// <summary>
     /// Returns a short, single‑line diagnostic string that omits the
     /// identifying information already available in <see cref="NodeBase"/>.
     /// </summary>

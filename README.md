@@ -716,6 +716,8 @@ foreach (var skipped in result.SkippedNodeIds)
 
 The scan throws when it fails as a whole, e.g. with `BadNodeIdUnknown` when the starting node doesn't exist.
 
+To go through the whole tree, `result.Root.SelfAndDescendants()` gives the starting node, then every node under it, each one before its children, e.g. to list every variable with its sample value. `GetChildren()` gives the nodes directly under one node: an object's child objects, then its variables.
+
 | Option | Default | Description |
 |---|---|---|
 | `StartingNodeId` | the Objects folder (`i=85`) | Where the scan starts. |
