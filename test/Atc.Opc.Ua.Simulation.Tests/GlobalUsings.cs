@@ -2,6 +2,8 @@ global using System.Globalization;
 global using System.Net;
 global using System.Net.Sockets;
 global using System.Text.Json;
+global using Atc.Opc.Ua.Contracts;
+global using Atc.Opc.Ua.Options;
 global using Atc.Opc.Ua.Services;
 global using Atc.Opc.Ua.Simulation.Layout;
 global using Atc.Opc.Ua.Simulation.Layout.Models;

@@ -215,7 +215,7 @@ public sealed class LayoutFileReaderTests
     }
 
     /// <summary>
-    /// The first JSON block under "The layout file" in the repository's README, so the README's example stays valid.
+    /// The README's layout example, the first JSON block under "The layout file", so it stays valid.
     /// </summary>
     private static string ReadReadmeLayoutExample()
     {
@@ -232,7 +232,7 @@ public sealed class LayoutFileReaderTests
 
         var readme = File.ReadAllText(Path.Combine(directory.FullName, "README.md"));
         var section = readme.IndexOf("## The layout file", StringComparison.Ordinal);
-        var start = readme.IndexOf("```json", section, StringComparison.Ordinal) + "```json".Length;
+        var start = readme.IndexOf("```jsonc", section, StringComparison.Ordinal) + "```jsonc".Length;
         var end = readme.IndexOf("```", start, StringComparison.Ordinal);
         return readme[start..end];
     }

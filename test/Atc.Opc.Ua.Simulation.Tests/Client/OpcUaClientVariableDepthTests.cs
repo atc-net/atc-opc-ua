@@ -55,8 +55,7 @@ public sealed class OpcUaClientVariableDepthTests(VariableDepthSimulator simulat
     /// Describes variables and their children by name, e.g. <c>count, pump [lastStart]</c>, sorted, as the server may
     /// browse them in any order.
     /// </summary>
-    private static string Describe(
-        IEnumerable<Atc.Opc.Ua.Contracts.NodeVariable> variables)
+    private static string Describe(IEnumerable<NodeVariable> variables)
         => string.Join(
             ", ",
             variables

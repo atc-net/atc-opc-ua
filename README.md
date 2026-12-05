@@ -753,9 +753,9 @@ A node in `SkippedNodeIds` can also be one whose children couldn't be browsed; n
 
 A layout describes the address space: its namespaces, its data types, and the tree of objects and variables under the server's Objects folder.
 
-```json
+```jsonc
 {
-  "namespaces": [ "urn:atc:sim:plant" ],
+  "namespaces": [ "urn:atc:sim:plant" ],   // ns=2 (ns=0 and ns=1 are OPC UA's and the server's own)
   "dataTypes": [
     { "name": "Motor", "kind": "Structure", "nodeId": "ns=2;s=MotorType",
       "fields": [ { "name": "Speed", "type": "Float" }, { "name": "Running", "type": "Boolean" } ] },
