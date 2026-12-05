@@ -15,6 +15,26 @@
   "changelog-sections": [
     {
       "type": "feat",
+      "scope": "simulation",
+      "section": "Simulator"
+    },
+    {
+      "type": "fix",
+      "scope": "simulation",
+      "section": "Simulator"
+    },
+    {
+      "type": "feat",
+      "scope": "cli",
+      "section": "CLI"
+    },
+    {
+      "type": "fix",
+      "scope": "cli",
+      "section": "CLI"
+    },
+    {
+      "type": "feat",
       "section": "New features"
     },
     {
