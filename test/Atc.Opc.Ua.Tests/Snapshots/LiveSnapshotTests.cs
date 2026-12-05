@@ -204,7 +204,7 @@ public sealed class LiveSnapshotTests(OpcPlcSimulator simulator) : IClassFixture
         // Arrange
         var cancellationToken = TestContext.Current.CancellationToken;
         using var client = await simulator.ConnectAsync(cancellationToken);
-        var resolver = new DataTypeInfoResolver();
+        var resolver = new DataTypeInfoResolver(new EnumMemberResolver(NullLogger.Instance));
         var text = new StringBuilder();
 
         // Act

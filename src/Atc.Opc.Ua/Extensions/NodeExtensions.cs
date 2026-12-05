@@ -1,7 +1,7 @@
 // ReSharper disable InvertIf
 namespace Atc.Opc.Ua.Extensions;
 
-public static class NodeExtensions
+internal static class NodeExtensions
 {
     /// <summary>
     /// Maps an OPC UA Node to a NodeVariable with pre-resolved DataType information.

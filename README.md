@@ -1094,6 +1094,8 @@ var nodeVariable = await client.ReadNodeVariableAsync(nodeId, includeSampleValue
 
 **Your own implementations of `IOpcUaClient`** get new members: `Session`, `NodeValueChanged`, `CreateSubscriptionAsync`, `RemoveSubscriptionAsync`, `SubscribeToNodeAsync`, `SubscribeToNodesAsync`, `UnsubscribeFromNodeAsync` and `UnsubscribeAllAsync`. Add them to your implementation. Mocks, e.g. with NSubstitute, need no change.
 
+**`DataTypeInfoResolver`, `ResolvedDataTypeInfo` and `NodeExtensions` are internal.** They're what the client uses to fill a variable's `DataTypeOpcUa` and `DataTypeDotnet`, which work as before.
+
 ## Changes in behaviour
 
 **Sample values use the invariant culture.** In 3.x, `NodeVariable.SampleValue` was formatted with the machine's culture, e.g. `21,5` on Danish settings. In 4.0 it's `21.5` everywhere, and date and time values use the round-trip format `O`, e.g. `2026-11-10T20:42:24.0000000Z`. An app that runs with the invariant culture, as containers usually do, only sees the change for dates and times.
@@ -1145,6 +1147,8 @@ With a username and password, the client still connects to a server that offers 
 **Keep-alive and reconnects are logged at Warning and Information.** In 3.x, failed keep-alive requests and reconnects were logged at Trace, so they didn't show by default. See [Keep-alive and reconnect](#keep-alive-and-reconnect).
 
 **Failures aren't logged by the library.** The exception carries the error; log it where you catch it. The event ids of the removed failure logs aren't used anymore, and 10047 ("Skipped node …") is a Warning instead of an Error.
+
+**A variable's enum data type is found the way `ReadEnumDataTypeAsync` finds it.** When an enum's DataTypeDefinition has no members, its EnumValues and then its EnumStrings are tried. 3.x stopped there and showed the variable's data type as a structure.
 
 **A variable without a value is logged at Debug.** In 3.x, a null value with a Good status, e.g. of a variable of the Null data type, logged the warning "Could not retrieve value" on every read and scan.
 

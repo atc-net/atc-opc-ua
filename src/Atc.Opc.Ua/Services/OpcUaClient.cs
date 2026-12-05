@@ -32,7 +32,8 @@ public partial class OpcUaClient : IOpcUaClient
     private readonly OpcUaSecurityOptions securityOptions;
     private readonly OpcUaClientOptions clientOptions;
     private readonly OpcUaClientKeepAliveOptions keepAliveOptions;
-    private readonly DataTypeInfoResolver dataTypeInfoResolver = new();
+    private readonly EnumMemberResolver enumMemberResolver;
+    private readonly DataTypeInfoResolver dataTypeInfoResolver;
 
     // The OPC UA stack raises keep-alive events from several threads at once; this guards the reconnect state.
     private readonly Lock reconnectLock = new();
@@ -69,6 +70,8 @@ public partial class OpcUaClient : IOpcUaClient
         securityOptions = opcUaSecurityOptions.Value ?? throw new ArgumentNullException(nameof(opcUaSecurityOptions));
         clientOptions = opcUaClientOptions.Value ?? throw new ArgumentNullException(nameof(opcUaClientOptions));
         keepAliveOptions = opcUaClientKeepAliveOptions.Value ?? throw new ArgumentNullException(nameof(opcUaClientKeepAliveOptions));
+        enumMemberResolver = new EnumMemberResolver(logger);
+        dataTypeInfoResolver = new DataTypeInfoResolver(enumMemberResolver);
 
         if (!Enum.IsDefined(securityOptions.ServerCertificateValidation))
         {

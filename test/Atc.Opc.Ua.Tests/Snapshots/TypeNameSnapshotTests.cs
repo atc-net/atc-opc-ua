@@ -23,7 +23,7 @@ public sealed class TypeNameSnapshotTests
     public async Task TypeNames_EveryDataTypeAndCodePath_ShouldMatchTheSnapshot()
     {
         // Arrange
-        var resolver = new DataTypeInfoResolver();
+        var resolver = new DataTypeInfoResolver(new EnumMemberResolver(NullLogger.Instance));
         using var session = SnapshotStack.CreateSessionWithoutServer();
         var inputs = SnapshotFormat.ReadNamespaceZeroDataTypeIds()
             .Concat(IdsOutsideNamespaceZero.Select(id => (Id: id, Name: "(outside namespace 0)")));

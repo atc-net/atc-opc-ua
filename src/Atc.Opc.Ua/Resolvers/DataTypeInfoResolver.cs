@@ -8,12 +8,17 @@ namespace Atc.Opc.Ua.Resolvers;
 /// This resolver maintains a per-session cache to avoid redundant server calls.
 /// The cache should be cleared when the session is disconnected.
 /// </remarks>
-public sealed class DataTypeInfoResolver
+internal sealed class DataTypeInfoResolver
 {
+    private readonly EnumMemberResolver enumMemberResolver;
+
     /// <summary>
     /// Cache of resolved DataType information, keyed by the DataType NodeId string (e.g., "i=852", "ns=3;i=3063").
     /// </summary>
     private readonly Dictionary<string, ResolvedDataTypeInfo> cache = new(StringComparer.Ordinal);
+
+    public DataTypeInfoResolver(EnumMemberResolver enumMemberResolver)
+        => this.enumMemberResolver = enumMemberResolver;
 
     /// <summary>
     /// Clears the resolver cache. Should be called when the session is disconnected.
@@ -135,13 +140,13 @@ public sealed class DataTypeInfoResolver
             };
 
             // Try to determine if this is an enum
-            var enumMembers = await TryResolveEnumMembersAsync(dataTypeNodeId, session, cancellationToken);
-            if (enumMembers is not null && enumMembers.Count > 0)
+            var enumMembers = await enumMemberResolver.ResolveAsync(session, dataTypeNodeId, cancellationToken);
+            if (enumMembers is not null)
             {
                 opcUaType.Kind = OpcUaTypeKind.Enum;
 
-                var dotNetEnumMembers = new List<DotNetEnumMember>(enumMembers.Count);
-                foreach (var item in enumMembers)
+                var dotNetEnumMembers = new List<DotNetEnumMember>(enumMembers.Members.Count);
+                foreach (var item in enumMembers.Members)
                 {
                     // OPC UA enum values are Int64 but CLR enums typically use int.
                     // If a value exceeds int range, fall back to structure handling.
@@ -243,251 +248,5 @@ public sealed class DataTypeInfoResolver
         };
 
         return new ResolvedDataTypeInfo(opcUaType, dotNetType);
-    }
-
-    private static async Task<IList<OpcUaEnumMember>?> TryResolveEnumMembersAsync(
-        NodeId dataTypeNodeId,
-        ISession session,
-        CancellationToken cancellationToken)
-    {
-        // Strategy 1: Try DataTypeDefinition attribute (OPC UA 1.04+)
-        var membersFromDefinition = await TryReadDataTypeDefinitionAsync(dataTypeNodeId, session, cancellationToken);
-        if (membersFromDefinition is not null)
-        {
-            return membersFromDefinition;
-        }
-
-        // Strategy 2: Try EnumValues property
-        var membersFromEnumValues = await TryReadEnumValuesPropertyAsync(dataTypeNodeId, session, cancellationToken);
-        if (membersFromEnumValues is not null)
-        {
-            return membersFromEnumValues;
-        }
-
-        // Strategy 3: Try EnumStrings property
-        var membersFromEnumStrings = await TryReadEnumStringsPropertyAsync(dataTypeNodeId, session, cancellationToken);
-        return membersFromEnumStrings;
-    }
-
-    private static async Task<IList<OpcUaEnumMember>?> TryReadDataTypeDefinitionAsync(
-        NodeId dataTypeNodeId,
-        ISession session,
-        CancellationToken cancellationToken)
-    {
-        try
-        {
-            ReadValueId[] nodesToRead =
-            [
-                new ReadValueId
-                {
-                    NodeId = dataTypeNodeId,
-                    AttributeId = Attributes.DataTypeDefinition,
-                },
-            ];
-
-            var readResponse = await session.ReadAsync(
-                requestHeader: null,
-                0,
-                TimestampsToReturn.Neither,
-                nodesToRead,
-                cancellationToken);
-
-            if (readResponse is null ||
-                readResponse.Results.Count == 0 ||
-                StatusCode.IsBad(readResponse.Results[0].StatusCode))
-            {
-                return null;
-            }
-
-            if (readResponse.Results[0].WrappedValue.TryGetStructure<EnumDefinition>(out EnumDefinition? enumDefinition) && enumDefinition is not null)
-            {
-                var members = new List<OpcUaEnumMember>(enumDefinition.Fields.Count);
-
-                foreach (var field in enumDefinition.Fields)
-                {
-                    members.Add(new OpcUaEnumMember
-                    {
-                        Value = field.Value,
-                        Name = field.Name ?? string.Empty,
-                        DisplayName = field.DisplayName.Text ?? field.Name ?? string.Empty,
-                        Description = field.Description.Text ?? string.Empty,
-                    });
-                }
-
-                return members;
-            }
-        }
-        catch (Exception ex) when (!cancellationToken.IsCancellationRequested && !ex.IsConnectionFailure())
-        {
-            // DataTypeDefinition not supported or not available
-        }
-
-        return null;
-    }
-
-    private static async Task<IList<OpcUaEnumMember>?> TryReadEnumValuesPropertyAsync(
-        NodeId dataTypeNodeId,
-        ISession session,
-        CancellationToken cancellationToken)
-    {
-        try
-        {
-            var enumValuesNodeId = await FindPropertyNodeIdAsync(dataTypeNodeId, "EnumValues", session, cancellationToken);
-            if (enumValuesNodeId is null)
-            {
-                return null;
-            }
-
-            ReadValueId[] nodesToRead =
-            [
-                new ReadValueId
-                {
-                    NodeId = enumValuesNodeId.Value,
-                    AttributeId = Attributes.Value,
-                },
-            ];
-
-            var readResponse = await session.ReadAsync(
-                requestHeader: null,
-                0,
-                TimestampsToReturn.Neither,
-                nodesToRead,
-                cancellationToken);
-
-            if (readResponse is null ||
-                readResponse.Results.Count == 0 ||
-                StatusCode.IsBad(readResponse.Results[0].StatusCode))
-            {
-                return null;
-            }
-
-            if (readResponse.Results[0].WrappedValue.TryGetValue(out ArrayOf<ExtensionObject> extensionObjects))
-            {
-                var members = new List<OpcUaEnumMember>();
-
-                foreach (var ext in extensionObjects)
-                {
-                    if (ext.TryGetValue<EnumValueType>(out var enumValue) && enumValue is not null)
-                    {
-                        members.Add(new OpcUaEnumMember
-                        {
-                            Value = enumValue.Value,
-                            Name = enumValue.DisplayName.Text ?? string.Empty,
-                            DisplayName = enumValue.DisplayName.Text ?? string.Empty,
-                            Description = enumValue.Description.Text ?? string.Empty,
-                        });
-                    }
-                }
-
-                return members;
-            }
-        }
-        catch (Exception ex) when (!cancellationToken.IsCancellationRequested && !ex.IsConnectionFailure())
-        {
-            // EnumValues property not available or read failed
-        }
-
-        return null;
-    }
-
-    private static async Task<IList<OpcUaEnumMember>?> TryReadEnumStringsPropertyAsync(
-        NodeId dataTypeNodeId,
-        ISession session,
-        CancellationToken cancellationToken)
-    {
-        try
-        {
-            var enumStringsNodeId = await FindPropertyNodeIdAsync(dataTypeNodeId, "EnumStrings", session, cancellationToken);
-            if (enumStringsNodeId is null)
-            {
-                return null;
-            }
-
-            ReadValueId[] nodesToRead =
-            [
-                new ReadValueId
-                {
-                    NodeId = enumStringsNodeId.Value,
-                    AttributeId = Attributes.Value,
-                },
-            ];
-
-            var readResponse = await session.ReadAsync(
-                requestHeader: null,
-                0,
-                TimestampsToReturn.Neither,
-                nodesToRead,
-                cancellationToken);
-
-            if (readResponse is null ||
-                readResponse.Results.Count == 0 ||
-                StatusCode.IsBad(readResponse.Results[0].StatusCode))
-            {
-                return null;
-            }
-
-            if (readResponse.Results[0].WrappedValue.TryGetValue(out ArrayOf<LocalizedText> localizedTexts))
-            {
-                var members = new List<OpcUaEnumMember>();
-
-                for (var i = 0; i < localizedTexts.Count; i++)
-                {
-                    var text = localizedTexts[i].Text ?? string.Empty;
-                    members.Add(new OpcUaEnumMember
-                    {
-                        Value = i,
-                        Name = text,
-                        DisplayName = text,
-                        Description = string.Empty,
-                    });
-                }
-
-                return members;
-            }
-        }
-        catch (Exception ex) when (!cancellationToken.IsCancellationRequested && !ex.IsConnectionFailure())
-        {
-            // EnumStrings property not available or read failed
-        }
-
-        return null;
-    }
-
-    private static async Task<NodeId?> FindPropertyNodeIdAsync(
-        NodeId parentNodeId,
-        string propertyName,
-        ISession session,
-        CancellationToken cancellationToken)
-    {
-        try
-        {
-            var browser = new Browser(session)
-            {
-                BrowseDirection = BrowseDirection.Forward,
-                ReferenceTypeId = ReferenceTypeIds.HasProperty,
-                IncludeSubtypes = true,
-                NodeClassMask = (int)NodeClass.Variable,
-            };
-
-            var references = await browser.BrowseAsync(parentNodeId, cancellationToken);
-            if (references.Count == 0)
-            {
-                return null;
-            }
-
-            foreach (var reference in references)
-            {
-                if (string.Equals(reference.BrowseName.Name, propertyName, StringComparison.Ordinal))
-                {
-                    return ExpandedNodeId.ToNodeId(reference.NodeId, session.NamespaceUris);
-                }
-            }
-        }
-        catch (Exception ex) when (!cancellationToken.IsCancellationRequested && !ex.IsConnectionFailure())
-        {
-            // Browse failed
-        }
-
-        return null;
     }
 }
