@@ -31,6 +31,13 @@ internal sealed record AddressSpaceType
     public bool IsStructure => DataType?.Kind == LayoutDataTypeKind.Structure;
 
     /// <summary>
+    /// The built-in type its values are sent as: its own, e.g. Float; Int32 for an enumeration, e.g. <c>Run</c> as
+    /// <c>8</c>; and ExtensionObject for a structure, packed from its fields.
+    /// </summary>
+    public BuiltInType ValueType
+        => BuiltInType ?? (IsStructure ? global::Opc.Ua.BuiltInType.ExtensionObject : global::Opc.Ua.BuiltInType.Int32);
+
+    /// <summary>
     /// The type's name, e.g. <c>Float</c> or <c>Motor</c>.
     /// </summary>
     public string Name

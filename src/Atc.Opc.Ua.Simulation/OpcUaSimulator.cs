@@ -25,6 +25,8 @@ public sealed partial class OpcUaSimulator : IAsyncDisposable
 
     private readonly ILogger<OpcUaSimulator> logger;
 
+    private readonly TimeProvider timeProvider;
+
     /// <summary>
     /// The running server's application, which disposing stops; <see langword="null"/> while the simulator isn't
     /// running.
@@ -38,9 +40,13 @@ public sealed partial class OpcUaSimulator : IAsyncDisposable
     /// </summary>
     /// <param name="options">The simulator's options: its layout file, port, host names and certificate folder.</param>
     /// <param name="loggerFactory">The loggers for the simulator and the OPC UA stack.</param>
+    /// <param name="timeProvider">
+    /// The clock for the values' SourceTimestamps; <see langword="null"/> for the system's clock.
+    /// </param>
     public OpcUaSimulator(
         OpcUaSimulatorOptions options,
-        ILoggerFactory loggerFactory)
+        ILoggerFactory loggerFactory,
+        TimeProvider? timeProvider = null)
     {
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(loggerFactory);
@@ -58,6 +64,7 @@ public sealed partial class OpcUaSimulator : IAsyncDisposable
         this.options = options;
         telemetry = new SimulatorTelemetryContext(loggerFactory);
         logger = loggerFactory.CreateLogger<OpcUaSimulator>();
+        this.timeProvider = timeProvider ?? TimeProvider.System;
     }
 
     /// <summary>
@@ -69,11 +76,12 @@ public sealed partial class OpcUaSimulator : IAsyncDisposable
     public bool IsRunning => application is not null;
 
     /// <summary>
-    /// Starts the server: reads the layout, then starts the server with the layout's address space.
+    /// Starts the server: reads the layout, then starts the server with the layout's address space and its values.
     /// </summary>
     /// <remarks>
     /// The layout is read first, so a layout with mistakes throws before the server touches its certificate folder or
-    /// opens its port.
+    /// opens its port. Every variable starts with the layout's value, or its type's default, with the start time as
+    /// its SourceTimestamp.
     /// </remarks>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that completes once clients can connect.</returns>
@@ -194,9 +202,10 @@ public sealed partial class OpcUaSimulator : IAsyncDisposable
 
     /// <summary>
     /// Creates the node manager that loads the layout's NodeSet into the server, with the layout's namespaces in the
-    /// layout's order, so the server numbers them as the layout does, from <c>ns=2</c>.
+    /// layout's order, so the server numbers them as the layout does, from <c>ns=2</c>. Once the nodes are loaded, it
+    /// writes their values at start.
     /// </summary>
-    /// <param name="addressSpace">The layout's address space, for its namespaces.</param>
+    /// <param name="addressSpace">The layout's address space, for its namespaces and its values.</param>
     /// <param name="nodeSet">The layout's NodeSet, as XML.</param>
     /// <returns>The node manager's factory.</returns>
     private RuntimeNodeSetNodeManagerFactory CreateNodeManagerFactory(
@@ -212,6 +221,11 @@ public sealed partial class OpcUaSimulator : IAsyncDisposable
         {
             Sources = [source],
             DefaultNamespaceUri = addressSpace.Namespaces[0],
+            Configure = builder => InitialValueWriter.Write(
+                addressSpace,
+                nodeId => builder.Node<BaseVariableState>(nodeId).Node,
+                builder.Context,
+                new DateTimeUtc(timeProvider.GetUtcNow())),
         });
     }
 }

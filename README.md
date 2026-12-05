@@ -31,6 +31,7 @@ A .NET library and CLI tool for OPC UA: connect to servers, read and write nodes
   - [The layout file](#the-layout-file)
     - [Data types: built-in and your own](#data-types-built-in-and-your-own)
     - [Arrays and structures](#arrays-and-structures)
+    - [Values at start](#values-at-start)
     - [Mistakes in a layout](#mistakes-in-a-layout)
   - [Running the simulator](#running-the-simulator)
 - [Samples](#samples)
@@ -814,6 +815,24 @@ Your own data types, in `dataTypes`, each with a `name` (not a built-in type's),
 
 An array's `initialValue` is one value for every element, or a list with one value per element, e.g. `[ 1.5, 2.5 ]`. A structure's children start with their field's value: with `[ { "Speed": 1.5 }, { "Speed": 2.5 } ]`, `pump[1]` → `Speed` starts at `2.5`.
 
+### Values at start
+
+When the server starts, every variable has its `initialValue`. Without one, it starts as a PLC's memory does:
+
+| Type | Without an `initialValue` |
+|---|---|
+| Numbers | `0` |
+| `Boolean` | `false` |
+| `String` | `""`, empty text |
+| `DateTime` | no date, OPC UA's minimum date |
+| An enum | `0`, even when `0` isn't one of its values |
+
+- A `DateTime` without an offset, e.g. `"2026-11-26T07:45:30"`, is in UTC.
+- An enum's value is its number, an `Int32`: `state` reads as `8`.
+- A structure's value is its fields' values, packed. A client unpacks it with the structure's definition, which the server publishes. Each field is also a variable of its own, e.g. `Line.pump.pump[0].Speed`.
+- An array's value holds all its elements' values: `Line.pump` reads as two `Motor`s, and `Line.pump.pump[1]` as the second. An array of an enum reads as `Int32` numbers.
+- Every value starts with the same **SourceTimestamp**, the time the server started, and the status `Good`.
+
 ### Mistakes in a layout
 
 The simulator checks the layout before it starts, and lists every problem with its place in the file:
@@ -844,6 +863,8 @@ await simulator.StopAsync(cancellationToken);
 ```
 
 `StartAsync` reads the layout before anything else, so a layout with mistakes throws before a port is opened. It returns once clients can connect. `StopAsync` disconnects the clients and frees the port; disposing the simulator does the same.
+
+The start time, the values' SourceTimestamp, comes from the system's clock. To start at a fixed time, e.g. in a test, pass a `TimeProvider` as the third argument: `new OpcUaSimulator(options, loggerFactory, new FakeTimeProvider(startTime))`.
 
 | Option | Default | What it is |
 |---|---|---|
