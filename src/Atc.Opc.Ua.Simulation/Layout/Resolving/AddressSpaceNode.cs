@@ -88,6 +88,11 @@ internal sealed class AddressSpaceNode
     public AddressSpaceNodeSource Source { get; }
 
     /// <summary>
+    /// Whether a client may write the variable; only a variable the layout marks writable is.
+    /// </summary>
+    public bool IsWritable { get; init; }
+
+    /// <summary>
     /// The nodes under it, e.g. <c>pump[0]</c> and <c>pump[1]</c> under <c>pump</c>.
     /// </summary>
     public IReadOnlyList<AddressSpaceNode> Children => children;

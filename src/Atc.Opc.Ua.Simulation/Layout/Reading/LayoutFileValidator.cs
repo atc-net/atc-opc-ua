@@ -345,7 +345,7 @@ internal sealed class LayoutFileValidator
     }
 
     /// <summary>
-    /// Checks that an object has no data type, initial value or array: only a variable can have those.
+    /// Checks that an object has no data type, initial value or array, and isn't writable: only a variable can be.
     /// </summary>
     private void ValidateObject(
         LayoutNode node,
@@ -365,10 +365,16 @@ internal sealed class LayoutFileValidator
         {
             Error(Property(path, nameof(LayoutNode.ArrayOf)), $"object '{node.Name}' can't be an array; only a variable can");
         }
+
+        if (node.Writable)
+        {
+            Error(Property(path, nameof(LayoutNode.Writable)), $"object '{node.Name}' can't be writable; only a variable can");
+        }
     }
 
     /// <summary>
-    /// Checks a variable: it has a known data type, and its initial value fits that type. An array or structure
+    /// Checks a variable: it has a known data type, its initial value fits that type, and only a single value of a
+    /// built-in type or an enum is writable. An array or structure
     /// variable has no hand-written children, because the simulator creates its elements and members; their NodeIds
     /// are worked out here, so a clash with another node is found before the server starts.
     /// </summary>
@@ -396,6 +402,13 @@ internal sealed class LayoutFileValidator
         var structure = dataTypes.TryGetValue(node.DataType, out var dataType) && dataType.Kind == LayoutDataTypeKind.Structure
             ? dataType
             : null;
+
+        if (node.Writable && (node.ArrayOf is not null || structure is not null))
+        {
+            Error(
+                Property(path, nameof(LayoutNode.Writable)),
+                $"variable '{node.Name}' can't be writable yet; only a single value of a built-in type or an enum can");
+        }
 
         if (node.ArrayOf is not null)
         {

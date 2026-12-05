@@ -59,6 +59,11 @@ public sealed class LayoutFileReaderTests
         { Layout("""[ { "variable": "speed", "nodeId": "ns=2;s=Speed", "dataType": "Floatt" } ]"""), "$.nodes[0].dataType: 'Floatt' is neither a built-in type" },
         { Layout("""[ { "variable": "time", "nodeId": "ns=2;s=Time", "dataType": "Pair", "children": [ { "variable": "extra", "nodeId": "ns=2;s=Extra", "dataType": "Float" } ] } ]""", PairType), "$.nodes[0].children: 'time' is a Pair; its members come from the type's fields." },
 
+        // Writable
+        { Layout("""[ { "object": "Plant", "nodeId": "ns=2;s=Plant", "writable": true } ]"""), "$.nodes[0].writable: object 'Plant' can't be writable; only a variable can." },
+        { Layout("""[ { "variable": "time", "nodeId": "ns=2;s=Time", "dataType": "Pair", "writable": true } ]""", PairType), "$.nodes[0].writable: variable 'time' can't be writable yet; only a single value of a built-in type or an enum can." },
+        { Layout("""[ { "variable": "slot", "nodeId": "ns=2;s=Slot", "dataType": "Float", "arrayOf": { "count": 2, "name": "slot[{i}]" }, "writable": true } ]"""), "$.nodes[0].writable: variable 'slot' can't be writable yet; only a single value of a built-in type or an enum can." },
+
         // Arrays
         { Layout("""[ { "variable": "slot", "nodeId": "ns=2;s=Slot", "dataType": "Float", "arrayOf": { "count": 2, "name": "slot" } } ]"""), "$.nodes[0].arrayOf.name: 'slot' needs {i} for the index, e.g. \"slot[{i}]\"." },
         { Layout("""[ { "variable": "slot", "nodeId": "ns=2;s=Slot", "dataType": "Float", "arrayOf": { "count": 0, "name": "slot[{i}]" } } ]"""), "$.nodes[0].arrayOf.count: must be 1 or more, not 0." },

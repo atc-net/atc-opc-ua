@@ -120,7 +120,10 @@ internal sealed class LayoutFileResolver
             type,
             node.ArrayOf?.Count,
             node.InitialValue,
-            AddressSpaceNodeSource.Layout);
+            AddressSpaceNodeSource.Layout)
+        {
+            IsWritable = node.Writable,
+        };
 
         if (node.ArrayOf is { } array)
         {

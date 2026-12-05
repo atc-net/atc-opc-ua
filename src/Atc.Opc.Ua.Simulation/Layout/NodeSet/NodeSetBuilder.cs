@@ -360,13 +360,15 @@ internal sealed class NodeSetBuilder
 
     /// <summary>
     /// Creates a variable, e.g. <c>pump</c>, of OPC UA's plain variable type, <c>BaseDataVariableType</c>
-    /// (<c>i=63</c>): its data type, an array's length, and read-only for clients. It has no value yet; the simulator
-    /// writes one once the server runs.
+    /// (<c>i=63</c>): its data type, an array's length, and read-only for clients, unless the layout makes it writable.
+    /// It has no value yet; the simulator writes one once the server runs.
     /// </summary>
     /// <param name="node">A variable of the address space, e.g. <c>pump</c>, an array of 2 <c>Motor</c>s.</param>
     /// <returns>The variable node.</returns>
     private static BaseDataVariableState CreateVariable(AddressSpaceNode node)
     {
+        var accessLevel = node.IsWritable ? AccessLevels.CurrentReadOrWrite : AccessLevels.CurrentRead;
+
         var variable = new BaseDataVariableState(parent: null)
         {
             NodeId = node.NodeId,
@@ -375,8 +377,8 @@ internal sealed class NodeSetBuilder
             TypeDefinitionId = VariableTypeIds.BaseDataVariableType,
             DataType = GetDataTypeId(node.DataType!),
             ValueRank = node.ArrayLength is null ? ValueRanks.Scalar : ValueRanks.OneDimension,
-            AccessLevel = AccessLevels.CurrentRead,
-            UserAccessLevel = AccessLevels.CurrentRead,
+            AccessLevel = accessLevel,
+            UserAccessLevel = accessLevel,
         };
 
         if (node.ArrayLength is { } length)

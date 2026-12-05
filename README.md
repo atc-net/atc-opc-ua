@@ -775,6 +775,7 @@ A layout describes the address space: its namespaces, its data types, and the tr
 
 - **Namespaces:** the first entry is `ns=2`, the next `ns=3`, and so on; `ns=0` is OPC UA's own and `ns=1` the server's. The server numbers them the same way, and stops with an error if they differ, so a NodeId a layout gives a node, e.g. `ns=2;s=Line`, is the one a client reads it by. A NodeId names its namespace by index, `ns=2;s=Line`, or by URI, `nsu=urn:atc:sim:plant;s=Line`.
 - **Nodes:** the key says what a node is, and holds its name: `"object": "Line"` or `"variable": "temperature"`. An object holds objects and variables; a variable holds only variables.
+- **Writable:** `"writable": true` lets a client write a variable, e.g. a set-point; without it, a variable is read-only for clients. For now, only a single value of a built-in type or an enum can be writable, not an array or a structure.
 - **NodeIds** are written out exactly, also S7-style ones with quotes and spaces, e.g. `ns=4;s="Root.Objects.Line"`. Each node has its own.
 - **Comments** (`//`) and trailing commas are allowed; property names are case-sensitive.
 

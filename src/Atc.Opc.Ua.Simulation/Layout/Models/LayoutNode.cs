@@ -62,6 +62,14 @@ internal sealed record LayoutNode
     public JsonElement? InitialValue { get; init; }
 
     /// <summary>
+    /// Whether a client may write the variable, e.g. a set-point; by default a variable is read-only for clients.
+    /// </summary>
+    /// <remarks>
+    /// Only a single value of a built-in type or an enum can be writable, not an array or a structure.
+    /// </remarks>
+    public bool Writable { get; init; }
+
+    /// <summary>
     /// The node's children: objects and variables under an object, variables only under a variable.
     /// </summary>
     public IReadOnlyList<LayoutNode> Children { get; init; } = [];
