@@ -31,20 +31,14 @@ public sealed class OpcUaSimulatorTests : IDisposable
     /// </summary>
     private const string ServerObjectNodeId = "i=2253";
 
-    private readonly string folder = Path.Combine(
-        Path.GetTempPath(),
-        "Atc.Opc.Ua.Simulation.Tests",
-        Guid.NewGuid().ToString("N"));
+    private readonly TestFolder folder = new();
 
     public OpcUaSimulatorTests()
-    {
-        Directory.CreateDirectory(folder);
-        File.WriteAllText(LayoutPath, Layout);
-    }
+        => File.WriteAllText(LayoutPath, Layout);
 
-    private string LayoutPath => Path.Combine(folder, "plant.layout.json");
+    private string LayoutPath => folder.GetPath("plant.layout.json");
 
-    private string PkiPath => Path.Combine(folder, "pki");
+    private string PkiPath => folder.GetPath("pki");
 
     [Fact]
     public async Task StartAsync_Layout_ClientShouldReadAVariableByTheLayoutsNodeId()
@@ -204,16 +198,7 @@ public sealed class OpcUaSimulatorTests : IDisposable
     }
 
     public void Dispose()
-    {
-        try
-        {
-            Directory.Delete(folder, recursive: true);
-        }
-        catch (IOException)
-        {
-            // A file still in use stays behind in the temp folder
-        }
-    }
+        => folder.Dispose();
 
     /// <summary>
     /// A logger factory that collects the simulator's own logs, at Information and above; the OPC UA stack's loggers,
@@ -224,16 +209,6 @@ public sealed class OpcUaSimulatorTests : IDisposable
             .SetMinimumLevel(LogLevel.None)
             .AddFilter("Atc.Opc.Ua.Simulation", LogLevel.Information)
             .AddProvider(new FakeLoggerProvider(logs)));
-
-    private static int GetFreePort()
-    {
-        using var listener = new TcpListener(IPAddress.Loopback, 0);
-        listener.Start();
-        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
-        listener.Stop();
-
-        return port;
-    }
 
     private static async Task<OpcUaClient> ConnectAsync(
         int port,
@@ -258,7 +233,7 @@ public sealed class OpcUaSimulatorTests : IDisposable
         var options = new OpcUaSimulatorOptions
         {
             LayoutPath = LayoutPath,
-            Port = GetFreePort(),
+            Port = FreePort.Get(),
             PkiPath = PkiPath,
         };
 

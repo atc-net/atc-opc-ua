@@ -19,7 +19,7 @@ public sealed class OpcUaClientVariableDepthTests(VariableDepthSimulator simulat
     {
         // Act
         var line = await simulator.Client.ReadNodeObjectAsync(
-            VariableDepthSimulator.LineNodeId,
+            "ns=2;s=Line",
             includeObjects: true,
             includeVariables: true,
             includeSampleValues: false,
@@ -42,7 +42,7 @@ public sealed class OpcUaClientVariableDepthTests(VariableDepthSimulator simulat
     {
         // Act
         var pump = await simulator.Client.ReadNodeVariableAsync(
-            VariableDepthSimulator.PumpNodeId,
+            "ns=2;s=Line.pump",
             includeSampleValue: false,
             nodeVariableReadDepth: depth,
             cancellationToken: TestContext.Current.CancellationToken);

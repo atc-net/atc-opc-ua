@@ -20,7 +20,7 @@ public sealed class OpcUaSimulatorValuesTests(ValuesSimulator simulator) : IClas
         var value = await simulator.ReadAsync("ns=2;s=Line.slots");
 
         // Assert
-        value.SourceTimestamp.Should().Be(new DateTimeUtc(ValuesSimulator.StartTime));
+        value.SourceTimestamp.Should().Be(new DateTimeUtc(2026, 11, 30, 8, 0, 0));
         value.StatusCode.Should().Be(StatusCodes.Good);
     }
 
