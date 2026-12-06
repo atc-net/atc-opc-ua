@@ -300,7 +300,7 @@ public sealed class VariableNodeExtensionsTests
         var result = variableNode.CreateBasicDotNetTypeDescriptor();
 
         // Assert
-        // Note: OpcUaToDotNetDataTypeMapper returns "Variant" for non-built-in types with array dimensions
+        // An array of a type that isn't built in is named "Variant", the stack's type for a value of any type.
         result.Should().NotBeNull();
         result.Kind.Should().Be(DotNetTypeKind.Array);
         result.ClrTypeName.Should().Be("Variant");

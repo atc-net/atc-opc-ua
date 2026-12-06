@@ -40,7 +40,6 @@ public sealed class TypeNameSnapshotTests
                 var dataType = SnapshotStack.Parse(id);
                 var variableNode = SnapshotStack.CreateVariableNode(dataType, isArray);
                 var shape = isArray ? "array " : "scalar";
-                var mapper = SnapshotFormat.Try(() => OpcUaToDotNetDataTypeMapper.GetSystemTypeAsString(dataType, variableNode.ArrayDimensions.ToArray() ?? []));
                 var basic = SnapshotFormat.Try(() => $"{SnapshotFormat.Describe(variableNode.CreateBasicOpcUaDataType())} / {SnapshotFormat.Describe(variableNode.CreateBasicDotNetTypeDescriptor())}");
                 var resolved = await SnapshotFormat.TryAsync(async () =>
                 {
@@ -48,7 +47,6 @@ public sealed class TypeNameSnapshotTests
                     return $"{SnapshotFormat.Describe(info.OpcUaDataType)} / {SnapshotFormat.Describe(info.DotNetType)}";
                 });
 
-                text.AppendLine(CultureInfo.InvariantCulture, $"  {shape} mapper:   {mapper}");
                 text.AppendLine(CultureInfo.InvariantCulture, $"  {shape} basic:    {basic}");
                 text.AppendLine(CultureInfo.InvariantCulture, $"  {shape} resolver: {resolved}");
             }

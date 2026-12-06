@@ -1119,6 +1119,8 @@ var results = await client.ExecuteMethodAsync(parentNodeId, methodNodeId, ["3", 
 
 **`OpcUaValidationHelper` is gone.** It checked the CLI's `--data-types` and `--data-values`, which are gone too.
 
+**`OpcUaToDotNetDataTypeMapper` is gone.** It named a variable's .NET type from its `ArrayDimensions`, which servers often leave empty for an array. A variable read with the client has its .NET type in `NodeVariable.DataTypeDotnet`, e.g. `ClrTypeName` `int[]`.
+
 ## Changes in behaviour
 
 **Sample values use the invariant culture.** In 3.x, `NodeVariable.SampleValue` was formatted with the machine's culture, e.g. `21,5` on Danish settings. In 4.0 it's `21.5` everywhere, and date and time values use the round-trip format `O`, e.g. `2026-11-10T20:42:24.0000000Z`. An app that runs with the invariant culture, as containers usually do, only sees the change for dates and times.
