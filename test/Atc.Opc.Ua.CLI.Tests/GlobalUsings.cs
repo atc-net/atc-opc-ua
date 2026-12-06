@@ -9,3 +9,4 @@ global using Atc.Opc.Ua.CLI.UpdateCheck.Models;
 global using Atc.Opc.Ua.Options;
 global using Microsoft.Extensions.Time.Testing;
 global using Opc.Ua;
+global using Spectre.Console.Cli;

@@ -36,4 +36,17 @@ public sealed class ScanNodeCommandSettings : OpcUaBaseCommandSettings
     [CommandOption("--exclude-variable-node-id <NODE-ID>")]
     [Description("Variable NodeId to exclude. May be specified multiple times.")]
     public string[] ExcludeVariableNodeIds { get; init; } = [];
+
+    public override ValidationResult Validate()
+    {
+        var validationResult = base.Validate();
+        if (!validationResult.Successful)
+        {
+            return validationResult;
+        }
+
+        return GetNegativeDepthError("--object-depth", ObjectDepth)
+            ?? GetNegativeDepthError("--variable-depth", VariableDepth)
+            ?? ValidationResult.Success();
+    }
 }

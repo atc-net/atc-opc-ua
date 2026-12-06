@@ -27,21 +27,46 @@ public class OpcUaBaseCommandSettings : BaseCommandSettings
     {
         if (!Enum.IsDefined(CertificateValidation))
         {
-            return ValidationResult.Error("CertificateValidation must be AcceptAny, Audit or Validate.");
+            return ValidationResult.Error("--certificate-validation must be AcceptAny, Audit or Validate.");
         }
 
-        if (string.IsNullOrWhiteSpace(ServerUrl) ||
-            !ServerUrl.StartsWith("opc.tcp://", StringComparison.OrdinalIgnoreCase))
+        if (string.IsNullOrWhiteSpace(ServerUrl))
         {
-            return ValidationResult.Error("ServerUrl must be present and begin with opc.tcp://.");
+            return ValidationResult.Error("--server-url is not set.");
         }
 
-        if ((UserName is not null && UserName.IsSet && Password is not null && !Password.IsSet) ||
-            (UserName is not null && !UserName.IsSet && Password is not null && Password.IsSet))
+        if (!ServerUrl.StartsWith("opc.tcp://", StringComparison.OrdinalIgnoreCase))
         {
-            return ValidationResult.Error("Both UserName and Password must be set.");
+            return ValidationResult.Error("--server-url must begin with opc.tcp://.");
+        }
+
+        var isUserNameGiven = UserName is { IsSet: true };
+        var isPasswordGiven = Password is { IsSet: true };
+        if (isUserNameGiven != isPasswordGiven)
+        {
+            return ValidationResult.Error("--username and --password must be given together.");
+        }
+
+        // "-u" or "-p" alone is given, but without a value. An empty password ("-p \"\"") is a value.
+        if (isUserNameGiven &&
+            (string.IsNullOrWhiteSpace(UserName!.Value) || Password!.Value is null))
+        {
+            return ValidationResult.Error("--username and --password must both have a value.");
         }
 
         return ValidationResult.Success();
     }
+
+    /// <summary>
+    /// The error for a depth option that's negative.
+    /// </summary>
+    /// <param name="option">The option, as it's typed, e.g. --object-depth.</param>
+    /// <param name="depth">The option's value.</param>
+    /// <returns>The error, or <see langword="null"/> when the depth isn't negative.</returns>
+    protected static ValidationResult? GetNegativeDepthError(
+        string option,
+        int depth)
+        => depth < 0
+            ? ValidationResult.Error($"{option} can't be negative.")
+            : null;
 }

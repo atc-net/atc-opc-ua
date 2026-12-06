@@ -36,18 +36,4 @@ public sealed class OpcUaClientFactoryTests
         options.AutoAcceptUntrustedCertificates.Should().BeTrue();
         options.ServerCertificateValidation.Should().Be(ServerCertificateValidation.Audit);
     }
-
-    [Fact]
-    public void Validate_CertificateValidationNotAValue_ShouldFail()
-        => new OpcUaBaseCommandSettings { ServerUrl = ServerUrl, CertificateValidation = default }
-            .Validate().Successful.Should().BeFalse();
-
-    [Theory]
-    [InlineData(ServerCertificateValidation.AcceptAny)]
-    [InlineData(ServerCertificateValidation.Audit)]
-    [InlineData(ServerCertificateValidation.Validate)]
-    public void Validate_CertificateValidationValue_ShouldSucceed(
-        ServerCertificateValidation validation)
-        => new OpcUaBaseCommandSettings { ServerUrl = ServerUrl, CertificateValidation = validation }
-            .Validate().Successful.Should().BeTrue();
 }

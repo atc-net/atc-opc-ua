@@ -15,7 +15,7 @@ public sealed class ReadDataTypeCommandSettings : OpcUaBaseCommandSettings
         }
 
         return string.IsNullOrWhiteSpace(NodeId)
-            ? ValidationResult.Error("NodeId is missing.")
+            ? ValidationResult.Error("--node-id is not set.")
             : ValidationResult.Success();
     }
 }

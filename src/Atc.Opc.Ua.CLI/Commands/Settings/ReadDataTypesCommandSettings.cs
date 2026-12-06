@@ -14,8 +14,8 @@ public sealed class ReadDataTypesCommandSettings : OpcUaBaseCommandSettings
             return validationResult;
         }
 
-        return !NodeIds.Any()
-            ? ValidationResult.Error("NodeIds are missing.")
+        return NodeIds.Length == 0
+            ? ValidationResult.Error("--node-id is not set.")
             : ValidationResult.Success();
     }
 }

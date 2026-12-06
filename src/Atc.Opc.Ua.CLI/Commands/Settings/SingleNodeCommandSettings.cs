@@ -24,8 +24,12 @@ public sealed class SingleNodeCommandSettings : OpcUaBaseCommandSettings
             return validationResult;
         }
 
-        return string.IsNullOrWhiteSpace(NodeId)
-            ? ValidationResult.Error("NodeId is missing.")
-            : ValidationResult.Success();
+        if (string.IsNullOrWhiteSpace(NodeId))
+        {
+            return ValidationResult.Error("--node-id is not set.");
+        }
+
+        return GetNegativeDepthError("--node-variable-read-depth", NodeVariableReadDepth)
+            ?? ValidationResult.Success();
     }
 }

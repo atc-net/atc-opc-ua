@@ -24,8 +24,12 @@ public sealed class MultiNodeCommandSettings : OpcUaBaseCommandSettings
             return validationResult;
         }
 
-        return !NodeIds.Any()
-            ? ValidationResult.Error("NodeIds are missing.")
-            : ValidationResult.Success();
+        if (NodeIds.Length == 0)
+        {
+            return ValidationResult.Error("--node-id is not set.");
+        }
+
+        return GetNegativeDepthError("--node-variable-read-depth", NodeVariableReadDepth)
+            ?? ValidationResult.Success();
     }
 }
