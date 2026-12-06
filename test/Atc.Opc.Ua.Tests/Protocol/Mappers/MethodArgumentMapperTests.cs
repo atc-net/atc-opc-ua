@@ -74,6 +74,7 @@ public sealed class MethodArgumentMapperTests
     [InlineData(OpcUaDataEncodingType.UInt64, "-1")]
     [InlineData(OpcUaDataEncodingType.Float, "abc")]
     [InlineData(OpcUaDataEncodingType.Double, "abc")]
+    [InlineData(OpcUaDataEncodingType.Double, "21,5")]
     [InlineData(OpcUaDataEncodingType.DateTime, "not a date")]
     [InlineData(OpcUaDataEncodingType.Guid, "not a guid")]
     public void ToVariants_InvalidValue_ShouldThrowNamingTheArgumentAndDataType(

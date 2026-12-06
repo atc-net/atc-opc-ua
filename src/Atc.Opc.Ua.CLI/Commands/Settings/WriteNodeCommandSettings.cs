@@ -1,4 +1,3 @@
-// ReSharper disable ConvertIfStatementToReturnStatement
 namespace Atc.Opc.Ua.CLI.Commands.Settings;
 
 public sealed class WriteNodeCommandSettings : OpcUaBaseCommandSettings
@@ -7,13 +6,9 @@ public sealed class WriteNodeCommandSettings : OpcUaBaseCommandSettings
     [Description("OPC UA NodeId")]
     public string NodeId { get; init; } = string.Empty;
 
-    [CommandOption("--data-type <DATA-TYPE>")]
-    [Description("OPC UA DataType")]
-    public string DataType { get; set; } = string.Empty;
-
-    [CommandOption("--data-value <DATA-VALUE>")]
-    [Description("OPC UA DataValue")]
-    public string Value { get; init; } = string.Empty;
+    [CommandOption("--value <VALUE>")]
+    [Description("The value as text, converted by the variable's own data type, e.g. 21.5, True or 8 for an enum")]
+    public string? Value { get; init; }
 
     public override ValidationResult Validate()
     {
@@ -25,25 +20,12 @@ public sealed class WriteNodeCommandSettings : OpcUaBaseCommandSettings
 
         if (string.IsNullOrWhiteSpace(NodeId))
         {
-            return ValidationResult.Error("NodeId is missing.");
+            return ValidationResult.Error("--node-id is not set.");
         }
 
-        if (string.IsNullOrWhiteSpace(DataType))
-        {
-            return ValidationResult.Error("DataType is missing.");
-        }
-
-        if (string.IsNullOrWhiteSpace(Value))
-        {
-            return ValidationResult.Error("DataValue is missing.");
-        }
-
-        var dataTypeResolver = new DataTypeResolver();
-        if (!dataTypeResolver.TryGetTypeByName(DataType, out _))
-        {
-            return ValidationResult.Error("DataType is not supported.");
-        }
-
-        return ValidationResult.Success();
+        // An empty text is a valid value for a String variable, so only a missing --value is an error.
+        return Value is null
+            ? ValidationResult.Error("--value is not set.")
+            : ValidationResult.Success();
     }
 }

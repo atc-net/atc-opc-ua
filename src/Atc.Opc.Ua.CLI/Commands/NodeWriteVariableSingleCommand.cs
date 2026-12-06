@@ -29,21 +29,6 @@ internal sealed class NodeWriteVariableSingleCommand : AsyncCommand<WriteNodeCom
     {
         await ConsoleHelper.WriteHeaderAsync(cancellationToken);
 
-        var nodeId = settings.NodeId;
-        var dataTypeAsString = settings.DataType;
-        var value = settings.Value;
-
-        var dataTypeResolver = new DataTypeResolver();
-        var dataType = dataTypeResolver.GetTypeByName(dataTypeAsString);
-        var typeConverter = TypeDescriptor.GetConverter(dataType);
-        var convertedValue = typeConverter.ConvertFromString(value);
-
-        if (convertedValue is null)
-        {
-            logger.LogError($"Could not convert input type '{dataTypeAsString}'");
-            return ConsoleExitStatusCodes.Failure;
-        }
-
         return await OpcUaCommandRunner.RunAsync(
             clientFactory,
             settings,
@@ -52,10 +37,7 @@ internal sealed class NodeWriteVariableSingleCommand : AsyncCommand<WriteNodeCom
             {
                 logger.LogInformation("Connection succeeded");
 
-                _ = await client.ReadNodeVariableAsync(nodeId, includeSampleValue: false, cancellationToken: ct)
-                    ?? throw OpcUaCommandRunner.NodeNotFound(nodeId);
-
-                await client.WriteNodeAsync(nodeId, convertedValue, ct);
+                await client.WriteNodeTextAsync(settings.NodeId, settings.Value ?? string.Empty, ct);
                 logger.LogInformation("Value is updated.");
             },
             cancellationToken);

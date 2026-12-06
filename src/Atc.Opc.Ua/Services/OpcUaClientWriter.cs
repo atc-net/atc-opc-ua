@@ -21,6 +21,18 @@ public partial class OpcUaClient
     }
 
     /// <inheritdoc/>
+    public Task WriteNodeTextAsync(
+        string nodeId,
+        string text,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(nodeId);
+        ArgumentNullException.ThrowIfNull(text);
+
+        return InvokeWriteNodeTextAsync(nodeId.Trim(), text, cancellationToken).NormalizeCancellation(cancellationToken);
+    }
+
+    /// <inheritdoc/>
     public Task WriteNodesAsync(
         IDictionary<string, object> nodesToWrite,
         CancellationToken cancellationToken = default)
@@ -44,6 +56,66 @@ public partial class OpcUaClient
         }
 
         return WriteNodeValueCollectionAsync(nodesToWriteCollection, cancellationToken).NormalizeCancellation(cancellationToken);
+    }
+
+    /// <summary>
+    /// Reads the variable's data type, converts the text by it, and writes the value.
+    /// </summary>
+    /// <param name="nodeId">The variable.</param>
+    /// <param name="text">The value as text.</param>
+    /// <param name="cancellationToken">Cancellation token for the operation.</param>
+    /// <exception cref="ArgumentException">
+    /// The node isn't a variable, its data type can't be written as text, or the text isn't a valid value of it.
+    /// </exception>
+    /// <exception cref="ServiceResultException">The variable doesn't exist, or the server rejected the value.</exception>
+    private async Task InvokeWriteNodeTextAsync(
+        string nodeId,
+        string text,
+        CancellationToken cancellationToken)
+    {
+        EnsureConnected();
+
+        var node = await ReadNodeOrDefaultAsync(nodeId, cancellationToken)
+                   ?? throw new ServiceResultException(StatusCodes.BadNodeIdUnknown, $"Node '{nodeId}' doesn't exist.");
+
+        if (node is not VariableNode variable)
+        {
+            throw WrongNodeClass(nodeId, node.NodeClass, NodeClass.Variable, nameof(nodeId));
+        }
+
+        // A value rank of 0 or more is an array; below 0, the variable holds a single value.
+        if (variable.ValueRank >= ValueRanks.OneOrMoreDimensions)
+        {
+            throw new ArgumentException($"Node '{nodeId}' is an array, which can't be written as text.", nameof(nodeId));
+        }
+
+        // The built-in type the value is sent as, e.g. Enumeration for an enum of the server's own
+        var builtInType = await TypeInfo.GetBuiltInTypeAsync(variable.DataType, CurrentSession.TypeTree, cancellationToken);
+        if (!TextValueConverter.IsSupported(builtInType))
+        {
+            throw new ArgumentException($"Node '{nodeId}' has the data type {builtInType}, which can't be written as text.", nameof(nodeId));
+        }
+
+        if (!TextValueConverter.TryToVariant(builtInType, text, out var value))
+        {
+            throw new ArgumentException(
+                builtInType == BuiltInType.Enumeration
+                    ? $"'{text}' isn't a valid value for node '{nodeId}'; an enum value is written as its number."
+                    : $"'{text}' isn't a valid {builtInType} for node '{nodeId}'.",
+                nameof(text));
+        }
+
+        List<WriteValue> nodesToWriteCollection =
+        [
+            new()
+            {
+                NodeId = variable.NodeId,
+                AttributeId = Attributes.Value,
+                Value = new DataValue(value),
+            },
+        ];
+
+        await WriteNodeValueCollectionAsync(nodesToWriteCollection, cancellationToken);
     }
 
     /// <summary>

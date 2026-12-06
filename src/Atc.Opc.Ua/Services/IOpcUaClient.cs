@@ -256,6 +256,27 @@ public interface IOpcUaClient : IDisposable
         CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Writes a value, given as text, to a variable. The text is converted by the variable's own data type, in the
+    /// format sample values have: e.g. <c>"21.5"</c> for a Float, <c>"True"</c> for a Boolean, <c>"8"</c> for an enum.
+    /// </summary>
+    /// <param name="nodeId">The variable.</param>
+    /// <param name="text">The value as text.</param>
+    /// <param name="cancellationToken">Cancellation token for the operation.</param>
+    /// <returns>A task that completes when the server accepted the value.</returns>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="nodeId"/> isn't a valid node id or isn't a variable, its data type can't be written as text, e.g.
+    /// a structure or an array, or <paramref name="text"/> isn't a valid value of it, e.g. <c>"21,5"</c> for a Float.
+    /// </exception>
+    /// <exception cref="ServiceResultException">
+    /// The variable doesn't exist (<c>BadNodeIdUnknown</c>), or the server rejected the value, e.g. with
+    /// <c>BadNotWritable</c>.
+    /// </exception>
+    Task WriteNodeTextAsync(
+        string nodeId,
+        string text,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Writes values to several variables in one call.
     /// </summary>
     /// <param name="nodesToWrite">The variables and their values.</param>
