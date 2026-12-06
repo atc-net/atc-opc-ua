@@ -5,7 +5,7 @@ namespace Atc.Opc.Ua.Tests.Snapshots.Support;
 /// </summary>
 internal static class SnapshotFormat
 {
-    public static string Describe(OpUaDataType? type)
+    public static string Describe(OpcUaDataType? type)
         => type is null
             ? "opcua (none)"
             : $"opcua {type.Name} '{type.DisplayName}' {type.Kind} {type.IdentifierType}:{type.Identifier} array {type.IsArray}";

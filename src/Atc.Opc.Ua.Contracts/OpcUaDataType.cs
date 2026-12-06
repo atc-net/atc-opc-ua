@@ -9,7 +9,7 @@ namespace Atc.Opc.Ua.Contracts;
 /// together with metadata such as array rank when browsing or importing
 /// an address space.
 /// </remarks>
-public class OpUaDataType
+public class OpcUaDataType
 {
     /// <summary>
     /// Gets or sets the NodeId of the data type (e.g., "i=852", "ns=3;i=3063").

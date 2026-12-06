@@ -134,7 +134,7 @@ public sealed class NodeJsonConverter : JsonConverter<NodeBase>
                 if (v.DataTypeOpcUa is not null)
                 {
                     writer.WritePropertyName(namingHelper.DataTypeOpcUa);
-                    WriteOpUaDataType(writer, v.DataTypeOpcUa, namingHelper);
+                    WriteOpcUaDataType(writer, v.DataTypeOpcUa, namingHelper);
                 }
 
                 writer.WritePropertyName(namingHelper.NodeVariables);
@@ -196,7 +196,7 @@ public sealed class NodeJsonConverter : JsonConverter<NodeBase>
         if (rootElement.TryGetProperty(namingHelper.DataTypeOpcUa, out var dt) &&
             dt.ValueKind == JsonValueKind.Object)
         {
-            nodeVariable.DataTypeOpcUa = ReadOpUaDataType(dt, namingHelper);
+            nodeVariable.DataTypeOpcUa = ReadOpcUaDataType(dt, namingHelper);
         }
     }
 
@@ -222,9 +222,9 @@ public sealed class NodeJsonConverter : JsonConverter<NodeBase>
         => jsonElement.TryGetProperty(name, out value) &&
            value.ValueKind == JsonValueKind.Array;
 
-    private static void WriteOpUaDataType(
+    private static void WriteOpcUaDataType(
         Utf8JsonWriter writer,
-        OpUaDataType dataType,
+        OpcUaDataType dataType,
         NodeJsonConverterNameHelper namingHelper)
     {
         writer.WriteStartObject();
@@ -406,11 +406,11 @@ public sealed class NodeJsonConverter : JsonConverter<NodeBase>
         return descriptor;
     }
 
-    private static OpUaDataType ReadOpUaDataType(
+    private static OpcUaDataType ReadOpcUaDataType(
         JsonElement element,
         NodeJsonConverterNameHelper namingHelper)
     {
-        var dataType = new OpUaDataType();
+        var dataType = new OpcUaDataType();
 
         if (TryGetString(element, namingHelper.OpUaNodeId, out var nodeId))
         {

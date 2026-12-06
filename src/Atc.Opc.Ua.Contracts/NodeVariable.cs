@@ -31,7 +31,7 @@ public class NodeVariable : NodeBase
     /// Gets or sets the datatype of the variable expressed in OPC UA terms,
     /// or <see langword="null"/> if the datatype is unknown.
     /// </summary>
-    public OpUaDataType? DataTypeOpcUa { get; set; }
+    public OpcUaDataType? DataTypeOpcUa { get; set; }
 
     /// <summary>
     /// Gets or sets the .NET type descriptor that corresponds to

@@ -83,7 +83,7 @@ internal sealed class DataTypeInfoResolver
             return baseInfo;
         }
 
-        var arrayOpcUa = new OpUaDataType
+        var arrayOpcUa = new OpcUaDataType
         {
             NodeId = baseInfo.OpcUaDataType.NodeId,
             Name = baseInfo.OpcUaDataType.Name,
@@ -128,7 +128,7 @@ internal sealed class DataTypeInfoResolver
                 return CreateUnknownTypeInfo(nodeIdString);
             }
 
-            var opcUaType = new OpUaDataType
+            var opcUaType = new OpcUaDataType
             {
                 NodeId = nodeIdString,
                 Name = readNode.BrowseName.Name ?? nodeIdString,
@@ -205,7 +205,7 @@ internal sealed class DataTypeInfoResolver
         var typeName = builtInType.ToString();
         var clrTypeName = StandardDataTypes.GetTypeName(builtInType, ValueRanks.Scalar);
 
-        var opcUaType = new OpUaDataType
+        var opcUaType = new OpcUaDataType
         {
             NodeId = nodeId.ToString(),
             Name = typeName,
@@ -229,7 +229,7 @@ internal sealed class DataTypeInfoResolver
     private static ResolvedDataTypeInfo CreateUnknownTypeInfo(
         string nodeIdString)
     {
-        var opcUaType = new OpUaDataType
+        var opcUaType = new OpcUaDataType
         {
             NodeId = nodeIdString,
             Name = nodeIdString,

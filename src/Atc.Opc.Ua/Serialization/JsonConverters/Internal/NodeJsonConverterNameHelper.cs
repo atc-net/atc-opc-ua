@@ -32,20 +32,20 @@ internal sealed class NodeJsonConverterNameHelper
     public string DataTypeOpcUa
         => converter(nameof(NodeVariable.DataTypeOpcUa));
 
-    // OpUaDataType properties
-    public string OpUaNodeId => converter(nameof(OpUaDataType.NodeId));
+    // OpcUaDataType properties
+    public string OpUaNodeId => converter(nameof(OpcUaDataType.NodeId));
 
-    public string OpUaName => converter(nameof(OpUaDataType.Name));
+    public string OpUaName => converter(nameof(OpcUaDataType.Name));
 
     public string OpUaDisplayName
-        => converter(nameof(OpUaDataType.DisplayName));
+        => converter(nameof(OpcUaDataType.DisplayName));
 
     public string OpUaIdentifierType
-        => converter(nameof(OpUaDataType.IdentifierType));
+        => converter(nameof(OpcUaDataType.IdentifierType));
 
-    public string OpUaKind => converter(nameof(OpUaDataType.Kind));
+    public string OpUaKind => converter(nameof(OpcUaDataType.Kind));
 
-    public string OpUaIsArray => converter(nameof(OpUaDataType.IsArray));
+    public string OpUaIsArray => converter(nameof(OpcUaDataType.IsArray));
 
     // DotNetTypeDescriptor properties
     public string DotNetKind => converter(nameof(DotNetTypeDescriptor.Kind));

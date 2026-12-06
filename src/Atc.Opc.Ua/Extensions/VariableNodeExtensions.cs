@@ -2,7 +2,7 @@ namespace Atc.Opc.Ua.Extensions;
 
 public static class VariableNodeExtensions
 {
-    public static OpUaDataType CreateBasicOpcUaDataType(
+    public static OpcUaDataType CreateBasicOpcUaDataType(
         this VariableNode variableNode)
     {
         ArgumentNullException.ThrowIfNull(variableNode);
@@ -10,7 +10,7 @@ public static class VariableNodeExtensions
         var builtInType = StandardDataTypes.GetBuiltInType(variableNode.DataType);
         var isBuiltIn = builtInType != BuiltInType.Null;
 
-        return new OpUaDataType
+        return new OpcUaDataType
         {
             NodeId = variableNode.DataType.ToString(),
             Name = isBuiltIn ? builtInType.ToString() : variableNode.GetNonBuiltInTypeName(),

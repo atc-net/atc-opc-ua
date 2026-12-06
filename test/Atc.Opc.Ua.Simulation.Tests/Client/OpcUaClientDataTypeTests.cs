@@ -15,7 +15,7 @@ public sealed class OpcUaClientDataTypeTests(PlcSimulator simulator) : IClassFix
         // Assert
         slots.Should().BeEquivalentTo(new
         {
-            DataTypeOpcUa = new OpUaDataType
+            DataTypeOpcUa = new OpcUaDataType
             {
                 NodeId = "ns=3;s=\"Root.Types.Slot\"",
                 Name = "Slot",
@@ -52,7 +52,7 @@ public sealed class OpcUaClientDataTypeTests(PlcSimulator simulator) : IClassFix
         // Assert
         clock.Should().BeEquivalentTo(new
         {
-            DataTypeOpcUa = new OpUaDataType
+            DataTypeOpcUa = new OpcUaDataType
             {
                 NodeId = "ns=3;s=\"Root.Types.DTL\"",
                 Name = "DTL",
@@ -99,7 +99,7 @@ public sealed class OpcUaClientDataTypeTests(PlcSimulator simulator) : IClassFix
         // Assert
         heartbeat.Should().BeEquivalentTo(new
         {
-            DataTypeOpcUa = new OpUaDataType
+            DataTypeOpcUa = new OpcUaDataType
             {
                 NodeId = "i=7",
                 Name = "UInt32",

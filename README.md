@@ -1101,6 +1101,8 @@ var nodeVariable = await client.ReadNodeVariableAsync(nodeId, includeSampleValue
 
 **`DataTypeInfoResolver`, `ResolvedDataTypeInfo` and `NodeExtensions` are internal.** They're what the client uses to fill a variable's `DataTypeOpcUa` and `DataTypeDotnet`, which work as before.
 
+**`OpUaDataType` is renamed `OpcUaDataType`,** the type of `NodeVariable.DataTypeOpcUa`. Only code that names the type, e.g. `new OpUaDataType { … }`, needs the new name. Scan files are unchanged, as the JSON uses the property names, not the type's name.
+
 **`DataTypeResolver` and `IDataTypeResolver` are gone.** They turned a .NET type name, e.g. `float`, into a type, for the CLI's writes. To write a value given as text, use `WriteNodeTextAsync`, which converts it by the node's own data type.
 
 **`ExecuteMethodAsync` takes the arguments as text only,** and converts each by the data type the method gives it. `MethodExecutionParameter` is gone:

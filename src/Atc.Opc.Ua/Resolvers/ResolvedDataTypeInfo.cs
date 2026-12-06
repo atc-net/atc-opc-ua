@@ -6,5 +6,5 @@ namespace Atc.Opc.Ua.Resolvers;
 /// <param name="OpcUaDataType">The OPC UA type descriptor.</param>
 /// <param name="DotNetType">The .NET type descriptor.</param>
 internal sealed record ResolvedDataTypeInfo(
-    OpUaDataType OpcUaDataType,
+    OpcUaDataType OpcUaDataType,
     DotNetTypeDescriptor DotNetType);
