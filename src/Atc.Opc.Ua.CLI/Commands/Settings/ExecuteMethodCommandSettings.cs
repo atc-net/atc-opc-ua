@@ -10,13 +10,9 @@ public sealed class ExecuteMethodCommandSettings : OpcUaBaseCommandSettings
     [Description("OPC UA NodeId")]
     public string MethodNodeId { get; init; } = string.Empty;
 
-    [CommandOption("--data-types <DATA-TYPES>")]
-    [Description("OPC UA Argument Data Types")]
-    public string[] DataTypes { get; init; } = [];
-
-    [CommandOption("--data-values <DATA-VALUES>")]
-    [Description("OPC UA Argument Data Values")]
-    public string[] DataValues { get; init; } = [];
+    [CommandOption("--argument <ARGUMENT>")]
+    [Description("An input argument as text, converted by the data type the method gives it, e.g. 21.5, True or 8 for an enum. Repeat it for each argument, in the method's order.")]
+    public string[] Arguments { get; init; } = [];
 
     public override ValidationResult Validate()
     {
@@ -26,24 +22,13 @@ public sealed class ExecuteMethodCommandSettings : OpcUaBaseCommandSettings
             return validationResult;
         }
 
-        if (string.IsNullOrEmpty(ParentNodeId))
+        if (string.IsNullOrWhiteSpace(ParentNodeId))
         {
             return ValidationResult.Error("--parent-node-id is not set.");
         }
 
-        if (string.IsNullOrEmpty(MethodNodeId))
-        {
-            return ValidationResult.Error("--method-node-id is not set.");
-        }
-
-        var validationError = OpcUaValidationHelper.GetErrorForArgumentData(
-            "data-types",
-            "data-values",
-            DataTypes,
-            DataValues);
-
-        return validationError is not null
-            ? ValidationResult.Error(validationError)
+        return string.IsNullOrWhiteSpace(MethodNodeId)
+            ? ValidationResult.Error("--method-node-id is not set.")
             : ValidationResult.Success();
     }
 }

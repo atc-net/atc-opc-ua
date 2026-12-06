@@ -18,13 +18,13 @@ public sealed class TextValueConverterTests
     [InlineData(BuiltInType.String, "", "")]
     [InlineData(BuiltInType.String, "21,5", "21,5")]
     [InlineData(BuiltInType.Enumeration, "8", 8)]
-    public void TryToVariant_ValidText_ShouldGiveTheValueOfTheType(
+    public void TryConvert_ValidText_ShouldGiveTheValueOfTheType(
         BuiltInType builtInType,
         string text,
         object expected)
     {
         // Act
-        var isValid = TextValueConverter.TryToVariant(builtInType, text, out var value);
+        var isValid = TextValueConverter.TryConvert(builtInType, text, out var value);
 
         // Assert
         isValid.Should().BeTrue();
@@ -32,10 +32,10 @@ public sealed class TextValueConverterTests
     }
 
     [Fact]
-    public void TryToVariant_DateTimeWithoutTimeZone_ShouldReadItAsUtc()
+    public void TryConvert_DateTimeWithoutTimeZone_ShouldReadItAsUtc()
     {
         // Act
-        var isValid = TextValueConverter.TryToVariant(BuiltInType.DateTime, "2026-11-30T08:00:00", out var value);
+        var isValid = TextValueConverter.TryConvert(BuiltInType.DateTime, "2026-11-30T08:00:00", out var value);
 
         // Assert
         isValid.Should().BeTrue();
@@ -44,10 +44,22 @@ public sealed class TextValueConverterTests
     }
 
     [Fact]
-    public void TryToVariant_Guid_ShouldGiveTheGuid()
+    public void TryConvert_DateTimeWithOffset_ShouldConvertItToUtc()
     {
         // Act
-        var isValid = TextValueConverter.TryToVariant(BuiltInType.Guid, "0f8fad5b-d9cb-469f-a165-70867728950e", out var value);
+        var isValid = TextValueConverter.TryConvert(BuiltInType.DateTime, "2026-11-30T08:00:00+01:00", out var value);
+
+        // Assert
+        isValid.Should().BeTrue();
+        value.TryGetValue(out DateTimeUtc dateTime).Should().BeTrue();
+        dateTime.ToDateTime().Should().Be(new DateTime(2026, 11, 30, 7, 0, 0, DateTimeKind.Utc));
+    }
+
+    [Fact]
+    public void TryConvert_Guid_ShouldGiveTheGuid()
+    {
+        // Act
+        var isValid = TextValueConverter.TryConvert(BuiltInType.Guid, "0f8fad5b-d9cb-469f-a165-70867728950e", out var value);
 
         // Assert
         isValid.Should().BeTrue();
@@ -64,10 +76,10 @@ public sealed class TextValueConverterTests
     [InlineData(BuiltInType.Boolean, "yes")]
     [InlineData(BuiltInType.Enumeration, "Run")]
     [InlineData(BuiltInType.DateTime, "not a date")]
-    public void TryToVariant_InvalidText_ShouldGiveNoValue(
+    public void TryConvert_InvalidText_ShouldGiveNoValue(
         BuiltInType builtInType,
         string text)
-        => TextValueConverter.TryToVariant(builtInType, text, out _).Should().BeFalse();
+        => TextValueConverter.TryConvert(builtInType, text, out _).Should().BeFalse();
 
     [Theory]
     [InlineData(BuiltInType.ExtensionObject)]
@@ -79,7 +91,7 @@ public sealed class TextValueConverterTests
     {
         // Act
         var isSupported = TextValueConverter.IsSupported(builtInType);
-        var isValid = TextValueConverter.TryToVariant(builtInType, "x", out _);
+        var isValid = TextValueConverter.TryConvert(builtInType, "x", out _);
 
         // Assert
         isSupported.Should().BeFalse();

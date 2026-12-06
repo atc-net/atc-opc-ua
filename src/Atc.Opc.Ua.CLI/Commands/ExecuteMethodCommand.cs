@@ -38,7 +38,7 @@ internal sealed class ExecuteMethodCommand : AsyncCommand<ExecuteMethodCommandSe
                 var executionResults = await client.ExecuteMethodAsync(
                     settings.ParentNodeId,
                     settings.MethodNodeId,
-                    MapSettingsToMethodExecutionParameters(settings),
+                    settings.Arguments,
                     ct);
 
                 logger.LogInformation("Received the following data:");
@@ -49,20 +49,5 @@ internal sealed class ExecuteMethodCommand : AsyncCommand<ExecuteMethodCommandSe
                 }
             },
             cancellationToken);
-    }
-
-    private static List<MethodExecutionParameter> MapSettingsToMethodExecutionParameters(
-        ExecuteMethodCommandSettings settings)
-    {
-        var data = new List<MethodExecutionParameter>();
-        for (var i = 0; i < settings.DataTypes.Length; i++)
-        {
-            data.Add(
-                new MethodExecutionParameter(
-                    Enum<OpcUaDataEncodingType>.Parse(settings.DataTypes[i]),
-                    settings.DataValues[i]));
-        }
-
-        return data;
     }
 }

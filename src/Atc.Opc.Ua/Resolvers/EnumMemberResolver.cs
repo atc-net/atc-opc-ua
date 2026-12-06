@@ -39,9 +39,8 @@ internal sealed partial class EnumMemberResolver
     {
         try
         {
-            var value = await ReadValueAsync(session, dataTypeNodeId, Attributes.DataTypeDefinition, cancellationToken);
-            if (value is { } definition &&
-                definition.TryGetStructure<EnumDefinition>(out EnumDefinition? enumDefinition))
+            var dataTypeDefinition = await session.ReadAttributeAsync(dataTypeNodeId, Attributes.DataTypeDefinition, cancellationToken);
+            if (dataTypeDefinition.TryGetStructure<EnumDefinition>(out EnumDefinition? enumDefinition))
             {
                 var members = new List<OpcUaEnumMember>(enumDefinition.Fields.Count);
                 foreach (var field in enumDefinition.Fields)
@@ -77,15 +76,8 @@ internal sealed partial class EnumMemberResolver
     {
         try
         {
-            var enumValuesNodeId = await FindPropertyNodeIdAsync(session, dataTypeNodeId, "EnumValues", cancellationToken);
-            if (enumValuesNodeId is null)
-            {
-                return null;
-            }
-
-            var value = await ReadValueAsync(session, enumValuesNodeId.Value, Attributes.Value, cancellationToken);
-            if (value is { } enumValues &&
-                enumValues.TryGetValue(out ArrayOf<ExtensionObject> extensionObjects))
+            var enumValues = await session.ReadPropertyValueAsync(dataTypeNodeId, BrowseNames.EnumValues, cancellationToken);
+            if (enumValues.TryGetValue(out ArrayOf<ExtensionObject> extensionObjects))
             {
                 var members = new List<OpcUaEnumMember>();
                 foreach (var extensionObject in extensionObjects)
@@ -124,15 +116,8 @@ internal sealed partial class EnumMemberResolver
     {
         try
         {
-            var enumStringsNodeId = await FindPropertyNodeIdAsync(session, dataTypeNodeId, "EnumStrings", cancellationToken);
-            if (enumStringsNodeId is null)
-            {
-                return null;
-            }
-
-            var value = await ReadValueAsync(session, enumStringsNodeId.Value, Attributes.Value, cancellationToken);
-            if (value is { } enumStrings &&
-                enumStrings.TryGetValue(out ArrayOf<LocalizedText> localizedTexts))
+            var enumStrings = await session.ReadPropertyValueAsync(dataTypeNodeId, BrowseNames.EnumStrings, cancellationToken);
+            if (enumStrings.TryGetValue(out ArrayOf<LocalizedText> localizedTexts))
             {
                 var members = new List<OpcUaEnumMember>(localizedTexts.Count);
                 for (var i = 0; i < localizedTexts.Count; i++)
@@ -156,77 +141,6 @@ internal sealed partial class EnumMemberResolver
         }
 
         return null;
-    }
-
-    /// <summary>
-    /// Finds a property node by browsing for a HasProperty reference with the given name.
-    /// </summary>
-    private async Task<NodeId?> FindPropertyNodeIdAsync(
-        ISession session,
-        NodeId parentNodeId,
-        string propertyName,
-        CancellationToken cancellationToken)
-    {
-        try
-        {
-            var browser = new Browser(session)
-            {
-                BrowseDirection = BrowseDirection.Forward,
-                ReferenceTypeId = ReferenceTypeIds.HasProperty,
-                IncludeSubtypes = true,
-                NodeClassMask = (int)NodeClass.Variable,
-            };
-
-            var references = await browser.BrowseAsync(parentNodeId, cancellationToken);
-            foreach (var reference in references)
-            {
-                if (string.Equals(reference.BrowseName.Name, propertyName, StringComparison.Ordinal))
-                {
-                    return ExpandedNodeId.ToNodeId(reference.NodeId, session.NamespaceUris);
-                }
-            }
-        }
-        catch (Exception ex) when (!cancellationToken.IsCancellationRequested && !ex.IsConnectionFailure())
-        {
-            LogBrowsePropertyFailed(ex, parentNodeId.ToString(), propertyName);
-        }
-
-        return null;
-    }
-
-    /// <summary>
-    /// Reads one attribute of one node.
-    /// </summary>
-    /// <returns>The value, or <see langword="null"/> when the server gives none or a bad status.</returns>
-    private static async Task<Variant?> ReadValueAsync(
-        ISession session,
-        NodeId nodeId,
-        uint attributeId,
-        CancellationToken cancellationToken)
-    {
-        ReadValueId[] nodesToRead =
-        [
-            new()
-            {
-                NodeId = nodeId,
-                AttributeId = attributeId,
-            },
-        ];
-
-        var readResponse = await session.ReadAsync(
-            requestHeader: null,
-            0,
-            TimestampsToReturn.Neither,
-            nodesToRead,
-            cancellationToken);
-
-        if (readResponse.Results.Count == 0 ||
-            StatusCode.IsBad(readResponse.Results[0].StatusCode))
-        {
-            return null;
-        }
-
-        return readResponse.Results[0].WrappedValue;
     }
 
     /// <summary>

@@ -41,7 +41,7 @@ internal static class TextValueConverter
     /// text, see <see cref="IsSupported"/>.
     /// </returns>
     /// <remarks>A date and time without a time zone is read as UTC, and one with an offset is converted to UTC.</remarks>
-    public static bool TryToVariant(
+    public static bool TryConvert(
         BuiltInType builtInType,
         string text,
         out Variant value)

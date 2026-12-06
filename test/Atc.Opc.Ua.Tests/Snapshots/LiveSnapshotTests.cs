@@ -6,7 +6,8 @@ namespace Atc.Opc.Ua.Tests.Snapshots;
 /// <c>README.md</c> in this folder.
 /// </summary>
 [Trait("category", "integration")]
-public sealed class LiveSnapshotTests(OpcPlcSimulator simulator) : IClassFixture<OpcPlcSimulator>
+[Collection(nameof(SharedOpcPlc))]
+public sealed class LiveSnapshotTests(OpcPlcSimulator simulator)
 {
     /// <summary>
     /// The simulator's Server object: its session diagnostics have node ids that differ for every session.

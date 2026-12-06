@@ -293,21 +293,28 @@ public interface IOpcUaClient : IDisposable
         CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Calls a method.
+    /// Calls a method, with its input arguments given as text. Each text is converted by the data type the method
+    /// gives that argument, in the format sample values have: e.g. <c>"21.5"</c> for a Float, <c>"True"</c> for a
+    /// Boolean, <c>"8"</c> for an enum.
     /// </summary>
     /// <param name="parentNodeId">The object the method belongs to.</param>
     /// <param name="methodNodeId">The method.</param>
-    /// <param name="arguments">The method's input arguments.</param>
+    /// <param name="arguments">The input arguments as text, in the method's order; empty for a method without any.</param>
     /// <param name="cancellationToken">Cancellation token for the operation.</param>
     /// <returns>The method's output arguments.</returns>
     /// <exception cref="ArgumentException">
-    /// A node id isn't valid, or an argument's value isn't valid for its data type or can't be sent as a method argument.
+    /// A node id isn't valid; the number of <paramref name="arguments"/> isn't the number the method takes; an argument
+    /// is an array or of a data type that can't be given as text, e.g. a structure; or a text isn't a valid value of its
+    /// argument's data type, e.g. <c>"21,5"</c> for a Float.
     /// </exception>
-    /// <exception cref="ServiceResultException">The server rejected the call, e.g. with <c>BadArgumentsMissing</c>.</exception>
+    /// <exception cref="ServiceResultException">
+    /// The method doesn't exist (<c>BadNodeIdUnknown</c>), or the server rejected the call, with its status code, e.g.
+    /// <c>BadMethodInvalid</c> for a method the object doesn't have.
+    /// </exception>
     Task<IList<MethodExecutionResult>> ExecuteMethodAsync(
         string parentNodeId,
         string methodNodeId,
-        List<MethodExecutionParameter> arguments,
+        IReadOnlyList<string> arguments,
         CancellationToken cancellationToken = default);
 
     /// <summary>

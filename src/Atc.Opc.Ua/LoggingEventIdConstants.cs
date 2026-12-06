@@ -51,7 +51,6 @@ internal static class LoggingEventIdConstants
     public const int SessionReadDataTypeDefinitionFailed = 10084;
     public const int SessionReadEnumValuesFailed = 10085;
     public const int SessionReadEnumStringsFailed = 10086;
-    public const int SessionBrowsePropertyFailed = 10087;
 
     // OpcUaClient - Subscription
     public const int SubscriptionCreating = 10090;

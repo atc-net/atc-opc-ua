@@ -96,7 +96,7 @@ public partial class OpcUaClient
             throw new ArgumentException($"Node '{nodeId}' has the data type {builtInType}, which can't be written as text.", nameof(nodeId));
         }
 
-        if (!TextValueConverter.TryToVariant(builtInType, text, out var value))
+        if (!TextValueConverter.TryConvert(builtInType, text, out var value))
         {
             throw new ArgumentException(
                 builtInType == BuiltInType.Enumeration

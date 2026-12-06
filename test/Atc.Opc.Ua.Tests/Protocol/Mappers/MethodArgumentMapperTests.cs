@@ -2,136 +2,108 @@ namespace Atc.Opc.Ua.Tests.Protocol.Mappers;
 
 public sealed class MethodArgumentMapperTests
 {
+    private const string MethodNodeId = "ns=2;s=Line.Start";
+
     [Theory]
-    [InlineData(OpcUaDataEncodingType.Boolean, "true", true)]
-    [InlineData(OpcUaDataEncodingType.SByte, "-5", (sbyte)-5)]
-    [InlineData(OpcUaDataEncodingType.Byte, "200", (byte)200)]
-    [InlineData(OpcUaDataEncodingType.Int16, "-300", (short)-300)]
-    [InlineData(OpcUaDataEncodingType.UInt16, "60000", (ushort)60000)]
-    [InlineData(OpcUaDataEncodingType.Int32, "-70000", -70000)]
-    [InlineData(OpcUaDataEncodingType.UInt32, "4000000000", 4000000000u)]
-    [InlineData(OpcUaDataEncodingType.Int64, "-5000000000", -5000000000L)]
-    [InlineData(OpcUaDataEncodingType.UInt64, "10000000000000000000", 10000000000000000000UL)]
-    [InlineData(OpcUaDataEncodingType.Float, "1.5", 1.5f)]
-    [InlineData(OpcUaDataEncodingType.Double, "2.25", 2.25d)]
-    [InlineData(OpcUaDataEncodingType.String, "abc", "abc")]
-    public void ToVariants_ValidValue_ShouldConvertToTheDataType(
-        OpcUaDataEncodingType dataEncoding,
-        string value,
+    [InlineData(BuiltInType.Float, "21.5", 21.5f)]
+    [InlineData(BuiltInType.Int32, "-70000", -70000)]
+    [InlineData(BuiltInType.Boolean, "True", true)]
+    [InlineData(BuiltInType.String, "abc", "abc")]
+    [InlineData(BuiltInType.Enumeration, "8", 8)]
+    public void ToVariants_ValidText_ShouldConvertItByTheArgumentsDataType(
+        BuiltInType builtInType,
+        string text,
         object expected)
         => MethodArgumentMapper
-            .ToVariants([new MethodExecutionParameter(dataEncoding, value)])[0].AsBoxedObject()
+            .ToVariants(MethodNodeId, [new MethodInputArgument("a", builtInType, IsArray: false)], [text])[0].AsBoxedObject()
             .Should().Be(expected);
-
-    [Fact]
-    public void ToVariants_Guid_ShouldConvertToGuid()
-    {
-        // Arrange
-        var guid = Guid.NewGuid();
-
-        // Act
-        var variants = MethodArgumentMapper.ToVariants([new MethodExecutionParameter(OpcUaDataEncodingType.Guid, guid.ToString())]);
-
-        // Assert
-        variants[0].AsBoxedObject().Should().Be(new Uuid(guid));
-    }
-
-    [Fact]
-    public void ToVariants_DateTimeWithoutTimeZone_ShouldReadItAsUtc()
-    {
-        // Act
-        var variants = MethodArgumentMapper.ToVariants([new MethodExecutionParameter(OpcUaDataEncodingType.DateTime, "2026-11-20 12:00:00")]);
-
-        // Assert
-        variants[0].TryGetValue(out DateTimeUtc value).Should().BeTrue();
-        var dateTime = value.ToDateTime();
-        dateTime.Should().Be(new DateTime(2026, 11, 20, 12, 0, 0, DateTimeKind.Utc));
-        dateTime.Kind.Should().Be(DateTimeKind.Utc);
-    }
-
-    [Fact]
-    public void ToVariants_DateTimeWithOffset_ShouldConvertItToUtc()
-    {
-        // Act
-        var variants = MethodArgumentMapper.ToVariants([new MethodExecutionParameter(OpcUaDataEncodingType.DateTime, "2026-11-20T12:00:00+01:00")]);
-
-        // Assert
-        variants[0].TryGetValue(out DateTimeUtc value).Should().BeTrue();
-        var dateTime = value.ToDateTime();
-        dateTime.Should().Be(new DateTime(2026, 11, 20, 11, 0, 0, DateTimeKind.Utc));
-        dateTime.Kind.Should().Be(DateTimeKind.Utc);
-    }
-
-    [Theory]
-    [InlineData(OpcUaDataEncodingType.Boolean, "yes")]
-    [InlineData(OpcUaDataEncodingType.SByte, "200")]
-    [InlineData(OpcUaDataEncodingType.Byte, "-1")]
-    [InlineData(OpcUaDataEncodingType.Int16, "40000")]
-    [InlineData(OpcUaDataEncodingType.UInt16, "-1")]
-    [InlineData(OpcUaDataEncodingType.Int32, "abc")]
-    [InlineData(OpcUaDataEncodingType.UInt32, "-1")]
-    [InlineData(OpcUaDataEncodingType.Int64, "abc")]
-    [InlineData(OpcUaDataEncodingType.UInt64, "-1")]
-    [InlineData(OpcUaDataEncodingType.Float, "abc")]
-    [InlineData(OpcUaDataEncodingType.Double, "abc")]
-    [InlineData(OpcUaDataEncodingType.Double, "21,5")]
-    [InlineData(OpcUaDataEncodingType.DateTime, "not a date")]
-    [InlineData(OpcUaDataEncodingType.Guid, "not a guid")]
-    public void ToVariants_InvalidValue_ShouldThrowNamingTheArgumentAndDataType(
-        OpcUaDataEncodingType dataEncoding,
-        string value)
-        => FluentActions
-            .Invoking(() => MethodArgumentMapper.ToVariants([new MethodExecutionParameter(dataEncoding, value)]))
-            .Should().Throw<ArgumentException>()
-            .WithMessage($"Method argument 1 ('{value}') isn't a valid {dataEncoding}.*");
-
-    [Theory]
-    [InlineData(OpcUaDataEncodingType.None)]
-    [InlineData(OpcUaDataEncodingType.ByteString)]
-    [InlineData(OpcUaDataEncodingType.NodeId)]
-    [InlineData(OpcUaDataEncodingType.LocalizedText)]
-    [InlineData(OpcUaDataEncodingType.ExtensionObject)]
-    public void ToVariants_UnsupportedDataType_ShouldThrow(
-        OpcUaDataEncodingType dataEncoding)
-        => FluentActions
-            .Invoking(() => MethodArgumentMapper.ToVariants([new MethodExecutionParameter(dataEncoding, "x")]))
-            .Should().Throw<ArgumentException>()
-            .WithMessage($"Method argument 1 has data type {dataEncoding}, which can't be sent as a method argument.*");
-
-    [Fact]
-    public void ToVariants_SecondArgumentInvalid_ShouldNameArgumentTwo()
-    {
-        // Arrange
-        var arguments = new List<MethodExecutionParameter>
-        {
-            new(OpcUaDataEncodingType.Int32, "1"),
-            new(OpcUaDataEncodingType.Int32, "abc"),
-        };
-
-        // Act
-        var act = () => MethodArgumentMapper.ToVariants(arguments);
-
-        // Assert
-        act.Should().Throw<ArgumentException>().WithMessage("Method argument 2 ('abc') isn't a valid Int32.*");
-    }
 
     [Fact]
     public void ToVariants_SeveralArguments_ShouldKeepTheirOrder()
     {
         // Arrange
-        var arguments = new List<MethodExecutionParameter>
-        {
-            new(OpcUaDataEncodingType.Int32, "7"),
-            new(OpcUaDataEncodingType.String, "seven"),
-            new(OpcUaDataEncodingType.Boolean, "false"),
-        };
+        MethodInputArgument[] inputArguments =
+        [
+            new("count", BuiltInType.Int32, IsArray: false),
+            new("name", BuiltInType.String, IsArray: false),
+            new("force", BuiltInType.Boolean, IsArray: false),
+        ];
 
         // Act
-        var variants = MethodArgumentMapper.ToVariants(arguments);
+        var variants = MethodArgumentMapper.ToVariants(MethodNodeId, inputArguments, ["7", "seven", "false"]);
 
         // Assert
         variants.Select(v => v.AsBoxedObject()).Should().Equal(7, "seven", false);
     }
+
+    [Fact]
+    public void ToVariants_MethodWithoutArguments_ShouldGiveNoValues()
+        => MethodArgumentMapper.ToVariants(MethodNodeId, [], []).Should().BeEmpty();
+
+    [Theory]
+    [InlineData(2, 3, "takes 2 arguments, but 3 were given")]
+    [InlineData(0, 1, "takes no arguments, but 1 was given; the server lists no InputArguments for it")]
+    [InlineData(1, 0, "takes 1 argument, but 0 were given")]
+    public void ToVariants_WrongNumberOfArguments_ShouldThrowNamingBothNumbers(
+        int takes,
+        int given,
+        string expected)
+    {
+        // Arrange
+        var inputArguments = Enumerable.Repeat(new MethodInputArgument("a", BuiltInType.Int32, IsArray: false), takes).ToList();
+        var arguments = Enumerable.Repeat("1", given).ToList();
+
+        // Act
+        var act = () => MethodArgumentMapper.ToVariants(MethodNodeId, inputArguments, arguments);
+
+        // Assert
+        act.Should().Throw<ArgumentException>().WithMessage($"Method 'ns=2;s=Line.Start' {expected}.*");
+    }
+
+    [Fact]
+    public void ToVariants_DecimalComma_ShouldThrowNamingTheTextTheDataTypeAndTheArgument()
+        => FluentActions
+            .Invoking(() => MethodArgumentMapper.ToVariants(MethodNodeId, [new MethodInputArgument("speed", BuiltInType.Float, IsArray: false)], ["21,5"]))
+            .Should().Throw<ArgumentException>()
+            .WithMessage("'21,5' isn't a valid Float for argument 1 ('speed') of method 'ns=2;s=Line.Start'.*");
+
+    [Fact]
+    public void ToVariants_SecondArgumentWithoutAName_ShouldNameItByItsPosition()
+    {
+        // Arrange
+        MethodInputArgument[] inputArguments =
+        [
+            new(string.Empty, BuiltInType.Int32, IsArray: false),
+            new(string.Empty, BuiltInType.Int32, IsArray: false),
+        ];
+
+        // Act
+        var act = () => MethodArgumentMapper.ToVariants(MethodNodeId, inputArguments, ["1", "abc"]);
+
+        // Assert
+        act.Should().Throw<ArgumentException>().WithMessage("'abc' isn't a valid Int32 for argument 2 of method 'ns=2;s=Line.Start'.*");
+    }
+
+    [Fact]
+    public void ToVariants_EnumValuesName_ShouldThrowSayingItsGivenAsItsNumber()
+        => FluentActions
+            .Invoking(() => MethodArgumentMapper.ToVariants(MethodNodeId, [new MethodInputArgument("mode", BuiltInType.Enumeration, IsArray: false)], ["Run"]))
+            .Should().Throw<ArgumentException>()
+            .WithMessage("'Run' isn't a valid value for argument 1 ('mode') of method 'ns=2;s=Line.Start'; an enum value is given as its number.*");
+
+    [Fact]
+    public void ToVariants_ArrayArgument_ShouldThrowSayingItCantBeGivenAsText()
+        => FluentActions
+            .Invoking(() => MethodArgumentMapper.ToVariants(MethodNodeId, [new MethodInputArgument("levels", BuiltInType.Float, IsArray: true)], ["[1,2]"]))
+            .Should().Throw<ArgumentException>()
+            .WithMessage("Method 'ns=2;s=Line.Start' takes argument 1 ('levels') as an array, which can't be given as text.*");
+
+    [Fact]
+    public void ToVariants_StructureArgument_ShouldThrowSayingItCantBeGivenAsText()
+        => FluentActions
+            .Invoking(() => MethodArgumentMapper.ToVariants(MethodNodeId, [new MethodInputArgument("pair", BuiltInType.ExtensionObject, IsArray: false)], ["1"]))
+            .Should().Throw<ArgumentException>()
+            .WithMessage("Method 'ns=2;s=Line.Start' takes argument 1 ('pair') as ExtensionObject, which can't be given as text.*");
 
     [Fact]
     public void ToResults_EmptyOutputBetweenOthers_ShouldKeepItAsNoneAndKeepThePositions()

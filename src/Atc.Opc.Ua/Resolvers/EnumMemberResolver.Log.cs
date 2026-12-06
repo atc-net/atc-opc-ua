@@ -19,10 +19,4 @@ internal sealed partial class EnumMemberResolver
         Level = LogLevel.Trace,
         Message = "Reading EnumStrings property for nodeId '{NodeId}' failed")]
     private partial void LogReadEnumStringsFailed(Exception ex, string nodeId);
-
-    [LoggerMessage(
-        EventId = LoggingEventIdConstants.SessionBrowsePropertyFailed,
-        Level = LogLevel.Trace,
-        Message = "Browsing for property '{PropertyName}' on nodeId '{NodeId}' failed")]
-    private partial void LogBrowsePropertyFailed(Exception ex, string nodeId, string propertyName);
 }

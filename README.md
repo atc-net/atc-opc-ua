@@ -208,23 +208,17 @@ await client.WriteNodesAsync(
     },
     cancellationToken);
 
-// A method: the object that has it, the method itself, and its arguments; returns its output arguments
+// A method: the object that has it, the method itself, and its input arguments as text; returns its output arguments
 var results = await client.ExecuteMethodAsync(
     parentNodeId: "ns=2;s=MyDevice",
     methodNodeId: "ns=2;s=MyDevice.Multiply",
-    arguments:
-    [
-        new MethodExecutionParameter(OpcUaDataEncodingType.Double, "3"),
-        new MethodExecutionParameter(OpcUaDataEncodingType.Double, "4"),
-    ],
+    arguments: ["3", "4"],
     cancellationToken);
 ```
 
-**Values as text**, for `WriteNodeTextAsync` and method arguments, use the format sample values have, so a value read as text can be written back as it is: a number with a `.` as decimal point and no thousands separator, e.g. `21.5` (`21,5` isn't a number), `True` or `False`, a date and time in ISO 8601, e.g. `2026-11-30T08:00:00Z`, a Guid, and an enum value as its number, e.g. `8`. A date and time without a time zone is read as UTC, and one with an offset is converted to UTC. The data types that can be written as text are `Boolean`, `SByte`, `Byte`, `Int16`, `UInt16`, `Int32`, `UInt32`, `Int64`, `UInt64`, `Float`, `Double`, `String`, `DateTime`, `Guid` and enums; a structure or an array can't be, and throws an `ArgumentException`, as does text that isn't a valid value, e.g. `'21,5' isn't a valid Float for node 'ns=2;s=Demo.Dynamic.Scalar.Float'.`
+**Values as text**, for `WriteNodeTextAsync` and method arguments, use the format sample values have, so a value read as text can be written back as it is: a number with a `.` as decimal point and no thousands separator, e.g. `21.5` (`21,5` isn't a number), `True` or `False`, a date and time in ISO 8601, e.g. `2026-11-30T08:00:00Z`, a Guid, and an enum value as its number, e.g. `8`. A date and time without a time zone is read as UTC, and one with an offset is converted to UTC. The data types that can be given as text are `Boolean`, `SByte`, `Byte`, `Int16`, `UInt16`, `Int32`, `UInt32`, `Int64`, `UInt64`, `Float`, `Double`, `String`, `DateTime`, `Guid` and enums; a structure or an array can't be, and throws an `ArgumentException`, as does text that isn't a valid value, e.g. `'21,5' isn't a valid Float for node 'ns=2;s=Demo.Dynamic.Scalar.Float'.`
 
-Each method argument is text with its data type: `Boolean`, `SByte`, `Byte`, `Int16`, `UInt16`, `Int32`, `UInt32`, `Int64`, `UInt64`, `Float`, `Double`, `String`, `DateTime` or `Guid`.
-
-An argument that can't be converted, or whose data type isn't in this list, throws an `ArgumentException` that names it, e.g. `Method argument 2 ('abc') isn't a valid Int32.`, before anything is sent to the server.
+A method's arguments are converted by the data types the method gives them, which the client reads from the method's `InputArguments`, so you give only the texts, in the method's order. Before anything is sent, a wrong number of arguments throws an `ArgumentException`, e.g. `Method 'ns=2;s=MyDevice.Multiply' takes 2 arguments, but 3 were given.`, and so does a text that isn't valid, e.g. `'abc' isn't a valid Double for argument 2 ('b') of method 'ns=2;s=MyDevice.Multiply'.` A method that doesn't exist throws a `ServiceResultException` with `BadNodeIdUnknown`.
 
 The result has one entry for each output argument, in the method's order. An output without a value has the data type `None` and an empty value.
 
@@ -944,7 +938,7 @@ EXAMPLES:
     atc-opc-ua.exe testconnection -s opc.tcp://opcuaserver.com:48010 -u username -p password --certificate-validation Audit
     atc-opc-ua.exe testconnection -s opc.tcp://opcuaserver.com:48010 --no-update-check
     atc-opc-ua.exe node scan -s opc.tcp://opcuaserver.com:48010 --starting-node-id "ns=2;s=Demo.Dynamic.Scalar" --object-depth 2 --variable-depth 1
-    atc-opc-ua.exe method execute -s opc.tcp://opcuaserver.com:48010 --parent-node-id "ns=2;s=Demo.Method" --method-node-id "ns=2;s=Demo.Method.Multiply" --data-types double --data-values 3 --data-types double --data-values 4
+    atc-opc-ua.exe method execute -s opc.tcp://opcuaserver.com:48010 --parent-node-id "ns=2;s=Demo.Method" --method-node-id "ns=2;s=Demo.Method.Multiply" --argument 3 --argument 4
 
 OPTIONS:
     -h, --help    Prints help information
@@ -975,7 +969,7 @@ atc-opc-ua node read variable multi -s opc.tcp://opcuaserver.com:48010 -n "ns=2;
 atc-opc-ua node read datatype single -s opc.tcp://opcuaserver.com:48010 -n "i=852"
 atc-opc-ua node write variable single -s opc.tcp://opcuaserver.com:48010 -n "ns=2;s=Demo.Dynamic.Scalar.Float" --value 100.5
 atc-opc-ua node scan -s opc.tcp://opcuaserver.com:48010 --starting-node-id "ns=2;s=Demo.Dynamic.Scalar" --object-depth 2 --variable-depth 1
-atc-opc-ua method execute -s opc.tcp://opcuaserver.com:48010 --parent-node-id "ns=2;s=Demo.Method" --method-node-id "ns=2;s=Demo.Method.Multiply" --data-types double --data-values 3 --data-types double --data-values 4
+atc-opc-ua method execute -s opc.tcp://opcuaserver.com:48010 --parent-node-id "ns=2;s=Demo.Method" --method-node-id "ns=2;s=Demo.Method.Multiply" --argument 3 --argument 4
 ```
 
 ## Server certificates in the CLI
@@ -1109,6 +1103,22 @@ var nodeVariable = await client.ReadNodeVariableAsync(nodeId, includeSampleValue
 
 **`DataTypeResolver` and `IDataTypeResolver` are gone.** They turned a .NET type name, e.g. `float`, into a type, for the CLI's writes. To write a value given as text, use `WriteNodeTextAsync`, which converts it by the node's own data type.
 
+**`ExecuteMethodAsync` takes the arguments as text only,** and converts each by the data type the method gives it. `MethodExecutionParameter` is gone:
+
+```csharp
+// 3.x
+var results = await client.ExecuteMethodAsync(parentNodeId, methodNodeId,
+[
+    new MethodExecutionParameter(OpcUaDataEncodingType.Double, "3"),
+    new MethodExecutionParameter(OpcUaDataEncodingType.Double, "4"),
+]);
+
+// 4.0
+var results = await client.ExecuteMethodAsync(parentNodeId, methodNodeId, ["3", "4"]);
+```
+
+**`OpcUaValidationHelper` is gone.** It checked the CLI's `--data-types` and `--data-values`, which are gone too.
+
 ## Changes in behaviour
 
 **Sample values use the invariant culture.** In 3.x, `NodeVariable.SampleValue` was formatted with the machine's culture, e.g. `21,5` on Danish settings. In 4.0 it's `21.5` everywhere, and date and time values use the round-trip format `O`, e.g. `2026-11-10T20:42:24.0000000Z`. An app that runs with the invariant culture, as containers usually do, only sees the change for dates and times.
@@ -1147,7 +1157,7 @@ With a username and password, the client still connects to a server that offers 
 
 **Numbers as text are read strictly.** A method argument and `WriteNodeTextAsync` take a `.` as decimal point and no thousands separator, on every machine. In 3.x, a method argument `21,5` for a Double was read as 215, and `$5` as 5; now they throw an `ArgumentException`.
 
-**A method argument that can't be converted throws.** `ExecuteMethodAsync` throws an `ArgumentException` that names the argument, e.g. `Method argument 2 ('abc') isn't a valid Int32.`, before anything is sent. 3.x left such an argument out and called the method with the rest. Data types that can't be sent as method arguments, e.g. `NodeId`, `ByteString` or `LocalizedText`, throw too; 3.x always left them out. A `DateTime` argument without a time zone is read as UTC. See [Writing nodes and calling methods](#writing-nodes-and-calling-methods).
+**A method argument that can't be converted throws.** `ExecuteMethodAsync` throws an `ArgumentException` that names the argument, e.g. `'abc' isn't a valid Int32 for argument 2 ('b') of method 'ns=2;s=MyDevice.Multiply'.`, before anything is sent. 3.x left such an argument out and called the method with the rest. Arguments of a data type that can't be given as text, e.g. a structure or an array, throw too, as does a wrong number of arguments, which 3.x sent for the server to refuse. A `DateTime` argument without a time zone is read as UTC. See [Writing nodes and calling methods](#writing-nodes-and-calling-methods).
 
 **Method results keep every output argument.** An output without a value is returned with the data type `None` and an empty value. 3.x left it out, so the outputs after it moved up a position.
 
@@ -1156,6 +1166,8 @@ With a username and password, the client still connects to a server that offers 
 **`WriteNodesAsync` checks every node.** In 3.x, only the first node's result was checked.
 
 **The CLI writes a value as text, without a data type.** `node write variable single` takes `--value`, e.g. `--value 21.5`, and converts it by the node's own data type; `--data-type` and `--data-value` are gone. The number format is the same on every machine: in 3.x it was the machine's, so `21.5` failed on Danish settings and `21,5` was needed.
+
+**The CLI calls a method with arguments as text, without data types.** `method execute` takes `--argument` once for each argument, in the method's order, e.g. `--argument 3 --argument 4`, and converts each by the data type the method gives it; `--data-types` and `--data-values` are gone.
 
 **The CLI checks server certificates.** A command with `-u` and `-p` fails against a server whose certificate isn't trusted yet; add `--auto-accept`, or trust the certificate. `testconnection` shows the endpoint, how the server accepts a user on it, and the server's certificate. See [Server certificates in the CLI](#server-certificates-in-the-cli).
 
