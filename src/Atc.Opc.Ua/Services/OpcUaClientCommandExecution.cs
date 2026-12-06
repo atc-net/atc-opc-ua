@@ -127,7 +127,7 @@ public partial class OpcUaClient
             inputArguments.Add(new MethodInputArgument(
                 argument.Name ?? string.Empty,
                 builtInType,
-                IsArray: argument.ValueRank >= ValueRanks.OneOrMoreDimensions));
+                IsArray: argument.IsArray()));
         }
 
         return inputArguments;

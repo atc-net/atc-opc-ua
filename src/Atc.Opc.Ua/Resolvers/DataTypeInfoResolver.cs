@@ -42,7 +42,7 @@ internal sealed class DataTypeInfoResolver
 
         var dataTypeNodeId = variableNode.DataType;
         var cacheKey = dataTypeNodeId.ToString();
-        var isArray = variableNode.ArrayDimensions.Count > 0;
+        var isArray = variableNode.IsArray();
 
         // Check cache first (without array info - we handle array wrapping separately)
         if (cache.TryGetValue(cacheKey, out var cached))

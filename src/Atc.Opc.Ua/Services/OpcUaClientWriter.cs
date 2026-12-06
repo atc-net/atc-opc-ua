@@ -83,8 +83,7 @@ public partial class OpcUaClient
             throw WrongNodeClass(nodeId, node.NodeClass, NodeClass.Variable, nameof(nodeId));
         }
 
-        // A value rank of 0 or more is an array; below 0, the variable holds a single value.
-        if (variable.ValueRank >= ValueRanks.OneOrMoreDimensions)
+        if (variable.IsArray())
         {
             throw new ArgumentException($"Node '{nodeId}' is an array, which can't be written as text.", nameof(nodeId));
         }

@@ -1131,6 +1131,8 @@ var results = await client.ExecuteMethodAsync(parentNodeId, methodNodeId, ["3", 
 
 **Array values are JSON text,** e.g. `[1,2]` and `["a","b;c"]`, in sample values, subscription values and method results. 3.x used `{1|2}`, which couldn't be read back when an element contained `|`. A Byte array is `[1,255]` like any other array, and an XmlElement array holds the elements' XML.
 
+**A variable is an array by its ValueRank.** 3.x read a variable as an array only when the server gave its `ArrayDimensions`, which servers often leave empty, e.g. for an array of any length; such an array was read as a single value. Now `DataTypeOpcUa.IsArray` is `true` and `DataTypeDotnet` is an array type, e.g. `int[]`, so a scan saved with 3.x can show these variables differently from a new one.
+
 **Method results are formatted like sample values:** with the invariant culture, dates and times in the round-trip format `O`, and arrays as JSON. 3.x used the machine's culture, and `System.Int32[]` for an array.
 
 **A node without a display name has the `DisplayName` `""`,** instead of `null`.

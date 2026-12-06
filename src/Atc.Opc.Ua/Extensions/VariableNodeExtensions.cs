@@ -18,7 +18,7 @@ public static class VariableNodeExtensions
             IdentifierType = variableNode.DataType.IdType.GetIdentifierTypeName(),
             Identifier = variableNode.DataType.GetIdentifierAsString(),
             Kind = isBuiltIn ? OpcUaTypeKind.Primitive : OpcUaTypeKind.Unknown,
-            IsArray = variableNode.ArrayDimensions.Count > 0,
+            IsArray = variableNode.IsArray(),
         };
     }
 
@@ -29,11 +29,11 @@ public static class VariableNodeExtensions
 
         var builtInType = StandardDataTypes.GetBuiltInType(variableNode.DataType);
         var isBuiltIn = builtInType != BuiltInType.Null;
-        var isArray = variableNode.ArrayDimensions.Count > 0;
+        var isArray = variableNode.IsArray();
 
-        var clrType = OpcUaToDotNetDataTypeMapper.GetSystemTypeAsString(
-            variableNode.DataType,
-            variableNode.ArrayDimensions.ToArray() ?? []);
+        var clrType = isArray
+            ? StandardDataTypes.GetTypeName(builtInType, variableNode.ValueRank.GetArrayDimensionCount())
+            : StandardDataTypes.GetScalarTypeName(variableNode.DataType);
 
         if (!isArray)
         {
@@ -62,6 +62,14 @@ public static class VariableNodeExtensions
             },
         };
     }
+
+    /// <summary>
+    /// Whether the variable is an array, by its ValueRank, see <see cref="ValueRankExtensions"/>.
+    /// </summary>
+    /// <param name="variableNode">The variable.</param>
+    /// <returns><see langword="true"/> for an array.</returns>
+    internal static bool IsArray(this VariableNode variableNode)
+        => variableNode.ValueRank.IsArray();
 
     private static string GetNonBuiltInTypeName(this VariableNode variableNode)
     {

@@ -67,6 +67,24 @@ public sealed class VariableNodeExtensionsTests
     }
 
     [Fact]
+    public void CreateBasicOpcUaDataType_ArrayOfAnyLengthWithoutArrayDimensions_ShouldBeAnArray()
+    {
+        // Arrange
+        var variableNode = CreateArrayOfAnyLength(DataTypeIds.Int32);
+
+        // Act
+        var result = variableNode.CreateBasicOpcUaDataType();
+
+        // Assert
+        result.Should().BeEquivalentTo(new
+        {
+            Name = "Int32",
+            Kind = OpcUaTypeKind.Primitive,
+            IsArray = true,
+        });
+    }
+
+    [Fact]
     public void CreateBasicOpcUaDataType_NonBuiltInNumericType_ShouldReturnUnknownKind()
     {
         // Arrange - using a custom numeric NodeId that is not a built-in type
@@ -221,6 +239,40 @@ public sealed class VariableNodeExtensionsTests
     }
 
     [Fact]
+    public void CreateBasicDotNetTypeDescriptor_ArrayOfAnyLengthWithoutArrayDimensions_ShouldBeAnArray()
+    {
+        // Arrange
+        var variableNode = CreateArrayOfAnyLength(DataTypeIds.Int32);
+
+        // Act
+        var result = variableNode.CreateBasicDotNetTypeDescriptor();
+
+        // Assert
+        result.Should().BeEquivalentTo(new
+        {
+            Kind = DotNetTypeKind.Array,
+            Name = "int[]",
+            ClrTypeName = "int[]",
+            ArrayElementType = new
+            {
+                Kind = DotNetTypeKind.Primitive,
+                Name = "Int32",
+                ClrTypeName = "int",
+            },
+        });
+    }
+
+    [Theory]
+    [InlineData(-1, false)]
+    [InlineData(0, true)]
+    [InlineData(1, true)]
+    public void IsArray_VariableWithValueRank_ShouldBeAnArrayFromZeroUp(
+        int valueRank,
+        bool expected)
+        => new VariableNode { DataType = DataTypeIds.Int32, ValueRank = valueRank }
+            .IsArray().Should().Be(expected);
+
+    [Fact]
     public void CreateBasicDotNetTypeDescriptor_NonBuiltInScalar_ShouldReturnUnknownType()
     {
         // Arrange
@@ -294,4 +346,17 @@ public sealed class VariableNodeExtensionsTests
 
         return variableNode;
     }
+
+    /// <summary>
+    /// An array of any length, as a server describes it: ValueRank 0 (one or more dimensions) and no ArrayDimensions.
+    /// </summary>
+    private static VariableNode CreateArrayOfAnyLength(NodeId dataTypeId)
+        => new()
+        {
+            NodeId = new NodeId("TestVariable", 1),
+            BrowseName = new QualifiedName("TestVariable"),
+            DisplayName = new LocalizedText("TestVariable"),
+            DataType = dataTypeId,
+            ValueRank = ValueRanks.OneOrMoreDimensions,
+        };
 }
