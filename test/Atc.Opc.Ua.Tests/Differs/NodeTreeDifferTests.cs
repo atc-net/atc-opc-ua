@@ -11,8 +11,6 @@ public sealed class NodeTreeDifferTests
             WriteIndented = true,
             DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
         };
-
-        fileSerializerOptions.Converters.Add(new NodeJsonConverter());
     }
 
     [Fact]

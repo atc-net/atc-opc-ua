@@ -15,7 +15,12 @@ namespace Atc.Opc.Ua.Contracts;
 /// <see cref="NodeClassType.Variable"/> so the classification cannot be
 /// changed after initialisation.
 /// </para>
+/// <para>
+/// Its JSON starts with <c>"$type": "variable"</c>, also in a list of child variables.
+/// </para>
 /// </remarks>
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
+[JsonDerivedType(typeof(NodeVariable), "variable")]
 public class NodeVariable : NodeBase
 {
     /// <summary>
@@ -31,18 +36,21 @@ public class NodeVariable : NodeBase
     /// Gets or sets the datatype of the variable expressed in OPC UA terms,
     /// or <see langword="null"/> if the datatype is unknown.
     /// </summary>
+    [JsonPropertyOrder(1)]
     public OpcUaDataType? DataTypeOpcUa { get; set; }
 
     /// <summary>
     /// Gets or sets the .NET type descriptor that corresponds to
     /// <see cref="DataTypeOpcUa"/>.
     /// </summary>
+    [JsonPropertyOrder(1)]
     public DotNetTypeDescriptor? DataTypeDotnet { get; set; }
 
     /// <summary>
     /// Gets or sets a representative sample value encoded as a string.
     /// Clients can display or log this to illustrate the expected format.
     /// </summary>
+    [JsonPropertyOrder(1)]
     public string SampleValue { get; set; } = string.Empty;
 
     /// <summary>

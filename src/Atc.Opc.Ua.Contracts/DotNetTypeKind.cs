@@ -3,6 +3,7 @@ namespace Atc.Opc.Ua.Contracts;
 /// <summary>
 /// Specifies the kind of a .NET type representation.
 /// </summary>
+[JsonConverter(typeof(JsonStringEnumConverter<DotNetTypeKind>))]
 public enum DotNetTypeKind
 {
     /// <summary>

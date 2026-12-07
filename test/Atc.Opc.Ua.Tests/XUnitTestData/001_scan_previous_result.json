@@ -25,7 +25,6 @@
             "NodeIdentifier": "\u0022Root.Objects.IoT data.instanceConverted\u0022",
             "NodeClass": "Variable",
             "DisplayName": "instanceConverted",
-            "DataTypeDotnet": "Variant",
             "SampleValue": "",
             "DataTypeOpcUa": {
               "Name": "Root.Types.DataTypes.BaseDataType.Structure.IoT_DeviceConverted",
@@ -39,7 +38,6 @@
                 "NodeIdentifier": "\u0022Root.Objects.IoT data.instanceConverted.instanceConverted[0]\u0022",
                 "NodeClass": "Variable",
                 "DisplayName": "instanceConverted[0]",
-                "DataTypeDotnet": "object",
                 "SampleValue": "",
                 "DataTypeOpcUa": {
                   "Name": "Root.Types.DataTypes.BaseDataType.Structure.IoT_DeviceConverted",
@@ -53,7 +51,6 @@
                     "NodeIdentifier": "\u0022Root.Objects.IoT data.instanceConverted.instanceConverted[0].deviceId\u0022",
                     "NodeClass": "Variable",
                     "DisplayName": "deviceId",
-                    "DataTypeDotnet": "string",
                     "SampleValue": "",
                     "DataTypeOpcUa": {
                       "Name": "String",
@@ -68,7 +65,6 @@
                     "NodeIdentifier": "\u0022Root.Objects.IoT data.instanceConverted.instanceConverted[0].deviceValue\u0022",
                     "NodeClass": "Variable",
                     "DisplayName": "deviceValue",
-                    "DataTypeDotnet": "float",
                     "SampleValue": "-999,9",
                     "DataTypeOpcUa": {
                       "Name": "Float",
@@ -85,7 +81,6 @@
                 "NodeIdentifier": "\u0022Root.Objects.IoT data.instanceConverted.instanceConverted[1]\u0022",
                 "NodeClass": "Variable",
                 "DisplayName": "instanceConverted[1]",
-                "DataTypeDotnet": "object",
                 "SampleValue": "",
                 "DataTypeOpcUa": {
                   "Name": "Root.Types.DataTypes.BaseDataType.Structure.IoT_DeviceConverted",
@@ -99,7 +94,6 @@
                     "NodeIdentifier": "\u0022Root.Objects.IoT data.instanceConverted.instanceConverted[1].deviceId\u0022",
                     "NodeClass": "Variable",
                     "DisplayName": "deviceId",
-                    "DataTypeDotnet": "string",
                     "SampleValue": "",
                     "DataTypeOpcUa": {
                       "Name": "String",
@@ -114,7 +108,6 @@
                     "NodeIdentifier": "\u0022Root.Objects.IoT data.instanceConverted.instanceConverted[1].deviceValue\u0022",
                     "NodeClass": "Variable",
                     "DisplayName": "deviceValue",
-                    "DataTypeDotnet": "float",
                     "SampleValue": "-999,9",
                     "DataTypeOpcUa": {
                       "Name": "Float",
@@ -133,7 +126,6 @@
             "NodeIdentifier": "\u0022Root.Objects.IoT data.instanceDigital\u0022",
             "NodeClass": "Variable",
             "DisplayName": "instanceDigital",
-            "DataTypeDotnet": "Variant",
             "SampleValue": "",
             "DataTypeOpcUa": {
               "Name": "Root.Types.DataTypes.BaseDataType.Structure.IoT_DeviceDigital",
@@ -147,7 +139,6 @@
                 "NodeIdentifier": "\u0022Root.Objects.IoT data.instanceDigital.instanceDigital[0]\u0022",
                 "NodeClass": "Variable",
                 "DisplayName": "instanceDigital[0]",
-                "DataTypeDotnet": "object",
                 "SampleValue": "",
                 "DataTypeOpcUa": {
                   "Name": "Root.Types.DataTypes.BaseDataType.Structure.IoT_DeviceDigital",
@@ -161,7 +152,6 @@
                     "NodeIdentifier": "\u0022Root.Objects.IoT data.instanceDigital.instanceDigital[0].deviceId\u0022",
                     "NodeClass": "Variable",
                     "DisplayName": "deviceId",
-                    "DataTypeDotnet": "string",
                     "SampleValue": "M-Bus reading fail",
                     "DataTypeOpcUa": {
                       "Name": "String",
@@ -176,7 +166,6 @@
                     "NodeIdentifier": "\u0022Root.Objects.IoT data.instanceDigital.instanceDigital[0].deviceValue\u0022",
                     "NodeClass": "Variable",
                     "DisplayName": "deviceValue",
-                    "DataTypeDotnet": "bool",
                     "SampleValue": "False",
                     "DataTypeOpcUa": {
                       "Name": "Boolean",
@@ -193,7 +182,6 @@
                 "NodeIdentifier": "\u0022Root.Objects.IoT data.instanceDigital.instanceDigital[1]\u0022",
                 "NodeClass": "Variable",
                 "DisplayName": "instanceDigital[1]",
-                "DataTypeDotnet": "object",
                 "SampleValue": "",
                 "DataTypeOpcUa": {
                   "Name": "Root.Types.DataTypes.BaseDataType.Structure.IoT_DeviceDigital",
@@ -207,7 +195,6 @@
                     "NodeIdentifier": "\u0022Root.Objects.IoT data.instanceDigital.instanceDigital[1].deviceId\u0022",
                     "NodeClass": "Variable",
                     "DisplayName": "deviceId",
-                    "DataTypeDotnet": "string",
                     "SampleValue": "M-Bus reading active",
                     "DataTypeOpcUa": {
                       "Name": "String",
@@ -222,7 +209,6 @@
                     "NodeIdentifier": "\u0022Root.Objects.IoT data.instanceDigital.instanceDigital[1].deviceValue\u0022",
                     "NodeClass": "Variable",
                     "DisplayName": "deviceValue",
-                    "DataTypeDotnet": "bool",
                     "SampleValue": "True",
                     "DataTypeOpcUa": {
                       "Name": "Boolean",
@@ -239,7 +225,6 @@
                 "NodeIdentifier": "\u0022Root.Objects.IoT data.instanceDigital.instanceDigital[2]\u0022",
                 "NodeClass": "Variable",
                 "DisplayName": "instanceDigital[2]",
-                "DataTypeDotnet": "object",
                 "SampleValue": "",
                 "DataTypeOpcUa": {
                   "Name": "Root.Types.DataTypes.BaseDataType.Structure.IoT_DeviceDigital",
@@ -253,7 +238,6 @@
                     "NodeIdentifier": "\u0022Root.Objects.IoT data.instanceDigital.instanceDigital[2].deviceId\u0022",
                     "NodeClass": "Variable",
                     "DisplayName": "deviceId",
-                    "DataTypeDotnet": "string",
                     "SampleValue": "",
                     "DataTypeOpcUa": {
                       "Name": "String",
@@ -268,7 +252,6 @@
                     "NodeIdentifier": "\u0022Root.Objects.IoT data.instanceDigital.instanceDigital[2].deviceValue\u0022",
                     "NodeClass": "Variable",
                     "DisplayName": "deviceValue",
-                    "DataTypeDotnet": "bool",
                     "SampleValue": "False",
                     "DataTypeOpcUa": {
                       "Name": "Boolean",
@@ -287,7 +270,6 @@
             "NodeIdentifier": "\u0022Root.Objects.IoT data.instanceInteger\u0022",
             "NodeClass": "Variable",
             "DisplayName": "instanceInteger",
-            "DataTypeDotnet": "Variant",
             "SampleValue": "",
             "DataTypeOpcUa": {
               "Name": "Root.Types.DataTypes.BaseDataType.Structure.IoT_DeviceAnalogue",
@@ -301,7 +283,6 @@
                 "NodeIdentifier": "\u0022Root.Objects.IoT data.instanceInteger.instanceInteger[0]\u0022",
                 "NodeClass": "Variable",
                 "DisplayName": "instanceInteger[0]",
-                "DataTypeDotnet": "object",
                 "SampleValue": "",
                 "DataTypeOpcUa": {
                   "Name": "Root.Types.DataTypes.BaseDataType.Structure.IoT_DeviceAnalogue",
@@ -315,7 +296,6 @@
                     "NodeIdentifier": "\u0022Root.Objects.IoT data.instanceInteger.instanceInteger[0].deviceId\u0022",
                     "NodeClass": "Variable",
                     "DisplayName": "deviceId",
-                    "DataTypeDotnet": "string",
                     "SampleValue": "",
                     "DataTypeOpcUa": {
                       "Name": "String",
@@ -330,7 +310,6 @@
                     "NodeIdentifier": "\u0022Root.Objects.IoT data.instanceInteger.instanceInteger[0].deviceValue\u0022",
                     "NodeClass": "Variable",
                     "DisplayName": "deviceValue",
-                    "DataTypeDotnet": "short",
                     "SampleValue": "0",
                     "DataTypeOpcUa": {
                       "Name": "Int16",
@@ -347,7 +326,6 @@
                 "NodeIdentifier": "\u0022Root.Objects.IoT data.instanceInteger.instanceInteger[1]\u0022",
                 "NodeClass": "Variable",
                 "DisplayName": "instanceInteger[1]",
-                "DataTypeDotnet": "object",
                 "SampleValue": "",
                 "DataTypeOpcUa": {
                   "Name": "Root.Types.DataTypes.BaseDataType.Structure.IoT_DeviceAnalogue",
@@ -361,7 +339,6 @@
                     "NodeIdentifier": "\u0022Root.Objects.IoT data.instanceInteger.instanceInteger[1].deviceId\u0022",
                     "NodeClass": "Variable",
                     "DisplayName": "deviceId",
-                    "DataTypeDotnet": "string",
                     "SampleValue": "",
                     "DataTypeOpcUa": {
                       "Name": "String",
@@ -376,7 +353,6 @@
                     "NodeIdentifier": "\u0022Root.Objects.IoT data.instanceInteger.instanceInteger[1].deviceValue\u0022",
                     "NodeClass": "Variable",
                     "DisplayName": "deviceValue",
-                    "DataTypeDotnet": "short",
                     "SampleValue": "0",
                     "DataTypeOpcUa": {
                       "Name": "Int16",
@@ -393,7 +369,6 @@
                 "NodeIdentifier": "\u0022Root.Objects.IoT data.instanceInteger.instanceInteger[2]\u0022",
                 "NodeClass": "Variable",
                 "DisplayName": "instanceInteger[2]",
-                "DataTypeDotnet": "object",
                 "SampleValue": "",
                 "DataTypeOpcUa": {
                   "Name": "Root.Types.DataTypes.BaseDataType.Structure.IoT_DeviceAnalogue",
@@ -407,7 +382,6 @@
                     "NodeIdentifier": "\u0022Root.Objects.IoT data.instanceInteger.instanceInteger[2].deviceId\u0022",
                     "NodeClass": "Variable",
                     "DisplayName": "deviceId",
-                    "DataTypeDotnet": "string",
                     "SampleValue": "",
                     "DataTypeOpcUa": {
                       "Name": "String",
@@ -422,7 +396,6 @@
                     "NodeIdentifier": "\u0022Root.Objects.IoT data.instanceInteger.instanceInteger[2].deviceValue\u0022",
                     "NodeClass": "Variable",
                     "DisplayName": "deviceValue",
-                    "DataTypeDotnet": "short",
                     "SampleValue": "0",
                     "DataTypeOpcUa": {
                       "Name": "Int16",

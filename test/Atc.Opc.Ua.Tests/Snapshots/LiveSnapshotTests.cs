@@ -120,11 +120,31 @@ public sealed class LiveSnapshotTests(OpcPlcSimulator simulator)
         var result = await scanner.ScanAsync(client, options, cancellationToken);
         await client.DisconnectAsync(cancellationToken);
         var comparison = NodeTreeDiffer.Diff(result.Root, previous.Result);
+        var storedAndRead = SnapshotFormat.RoundTrip(result.Root);
 
-        // Assert: a consumer comparing its stored scan with a new one, stored the same way, sees no change
+        // Assert: a consumer comparing its stored scan with a new one sees no change, and storing a scan loses nothing
         comparison.AddedNodes.Select(node => node.NodeId).Should().BeEmpty();
         comparison.DeletedNodes.Select(node => node.NodeId).Should().BeEmpty();
-        SnapshotFormat.DescribeTree(SnapshotFormat.RoundTrip(result.Root)).Should().Equal(SnapshotFormat.DescribeTree(previous.Result));
+        SnapshotFormat.DescribeTree(storedAndRead).Should().Equal(SnapshotFormat.DescribeTree(result.Root));
+        SnapshotFormat.DescribeTree(WithoutDataTypeIdentifiers(storedAndRead)).Should().Equal(SnapshotFormat.DescribeTree(previous.Result));
+    }
+
+    /// <summary>
+    /// Clears each variable's <see cref="OpcUaDataType.Identifier"/>, which the file written by 3.2.0 doesn't have.
+    /// </summary>
+    /// <param name="root">The tree's root.</param>
+    /// <returns>The same root.</returns>
+    private static NodeBase WithoutDataTypeIdentifiers(NodeBase root)
+    {
+        foreach (var variable in root.SelfAndDescendants().OfType<NodeVariable>())
+        {
+            if (variable.DataTypeOpcUa is not null)
+            {
+                variable.DataTypeOpcUa.Identifier = string.Empty;
+            }
+        }
+
+        return root;
     }
 
     [Fact]

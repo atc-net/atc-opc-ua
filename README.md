@@ -1123,6 +1123,8 @@ var results = await client.ExecuteMethodAsync(parentNodeId, methodNodeId, ["3", 
 
 **`OpcUaToDotNetDataTypeMapper` is gone.** It named a variable's .NET type from its `ArrayDimensions`, which servers often leave empty for an array. A variable read with the client has its .NET type in `NodeVariable.DataTypeDotnet`, e.g. `ClrTypeName` `int[]`.
 
+**`NodeJsonConverter` is gone.** A scan tree saves and reads back with `JsonSerializer` and any options: each node's JSON starts with `"$type": "object"` or `"$type": "variable"`, as before. Remove the `Converters.Add(new NodeJsonConverter())` line. Scan files saved with 3.x read as before.
+
 ## Changes in behaviour
 
 **Sample values use the invariant culture.** In 3.x, `NodeVariable.SampleValue` was formatted with the machine's culture, e.g. `21,5` on Danish settings. In 4.0 it's `21.5` everywhere, and date and time values use the round-trip format `O`, e.g. `2026-11-10T20:42:24.0000000Z`. An app that runs with the invariant culture, as containers usually do, only sees the change for dates and times.
@@ -1140,6 +1142,12 @@ var results = await client.ExecuteMethodAsync(parentNodeId, methodNodeId, ["3", 
 **Method results are formatted like sample values:** with the invariant culture, dates and times in the round-trip format `O`, and arrays as JSON. 3.x used the machine's culture, and `System.Int32[]` for an array.
 
 **A node without a display name has the `DisplayName` `""`,** instead of `null`.
+
+**A saved scan keeps `DataTypeOpcUa.Identifier`.** 3.x left it out of the JSON, so a scan read back from a file had it empty.
+
+**Reading a scan file is stricter.** `"$type"` must be the first property of a node, and a value of the wrong JSON kind or an unknown enum name throws a `JsonException`; 3.x skipped them. A scan file saved with 2.x, whose `DataTypeDotnet` is text, e.g. `"Variant"`, throws too; 3.x read it as `null`.
+
+**`NodeClass`, `OpcUaDataType.Kind` and `DotNetTypeDescriptor.Kind` are JSON text,** e.g. `"Variable"` and `"Primitive"`, whatever the serializer options, also outside a scan tree. Nulls and empty lists in a scan follow your options; 3.x always wrote `"DataTypeDotnet": null` and left out empty enum member and field lists.
 
 **A value of a .NET type OPC UA has no data type for, e.g. `decimal`, throws** an `ArgumentException` when you write it: `A value of type Decimal can't be written to an OPC UA node.`
 

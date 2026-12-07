@@ -3,6 +3,7 @@ namespace Atc.Opc.Ua.Contracts;
 /// <summary>
 /// Specifies the kind of an OPC UA data type.
 /// </summary>
+[JsonConverter(typeof(JsonStringEnumConverter<OpcUaTypeKind>))]
 public enum OpcUaTypeKind
 {
     /// <summary>

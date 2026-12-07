@@ -11,7 +11,12 @@ namespace Atc.Opc.Ua.Contracts;
 ///   logging and <see langword="null"/> checks never throw a <see cref="NullReferenceException"/>.
 /// • <see cref="NodeClass"/> is <see langword="init"/>‑only because it is an
 ///   intrinsic characteristic of a node and should not change after construction.
+/// • A tree saves and reads back with <see cref="JsonSerializer"/> as it is: each node's JSON starts with
+///   <c>"$type"</c>, <c>"object"</c> or <c>"variable"</c>, which tells the reader which kind to create.
 /// </remarks>
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
+[JsonDerivedType(typeof(NodeObject), "object")]
+[JsonDerivedType(typeof(NodeVariable), "variable")]
 public abstract class NodeBase
 {
     /// <summary>
@@ -54,6 +59,8 @@ public abstract class NodeBase
     /// The returned list instance is never <see langword="null"/>; add or
     /// remove items directly through it.
     /// </summary>
+    [JsonPropertyOrder(2)]
+    [JsonObjectCreationHandling(JsonObjectCreationHandling.Populate)]
     public IList<NodeVariable> NodeVariables { get; } = new List<NodeVariable>();
 
     /// <summary>

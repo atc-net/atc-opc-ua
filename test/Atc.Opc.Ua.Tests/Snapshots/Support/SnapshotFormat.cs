@@ -105,16 +105,11 @@ internal static class SnapshotFormat
     }
 
     private static JsonSerializerOptions CreateScanFileOptions()
-    {
-        var options = new JsonSerializerOptions
+        => new()
         {
             WriteIndented = true,
             DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
         };
-
-        options.Converters.Add(new NodeJsonConverter());
-        return options;
-    }
 
     /// <summary>
     /// Reads the namespace-0 DataType ids, kept in <c>XUnitTestData/namespace_zero_data_type_ids.txt</c>, so the

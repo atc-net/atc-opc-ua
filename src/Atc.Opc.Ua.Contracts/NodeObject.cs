@@ -13,7 +13,12 @@ namespace Atc.Opc.Ua.Contracts;
 /// The constructor sets <see cref="NodeBase.NodeClass"/> to <see cref="NodeClassType.Object"/>; the
 /// value is therefore fixed for the lifetime of the instance.
 /// </para>
+/// <para>
+/// Its JSON starts with <c>"$type": "object"</c>, also in a list of child objects.
+/// </para>
 /// </remarks>
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
+[JsonDerivedType(typeof(NodeObject), "object")]
 public class NodeObject : NodeBase
 {
     /// <summary>
@@ -31,6 +36,8 @@ public class NodeObject : NodeBase
     /// The list is never <see langword="null"/>; add or remove items directly
     /// through it.
     /// </summary>
+    [JsonPropertyOrder(2)]
+    [JsonObjectCreationHandling(JsonObjectCreationHandling.Populate)]
     public IList<NodeObject> NodeObjects { get; } = new List<NodeObject>();
 
     /// <summary>

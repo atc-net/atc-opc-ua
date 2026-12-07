@@ -25,7 +25,6 @@
             "NodeIdentifier": "\u0022Root.Objects.IoT data.instanceConverted\u0022",
             "NodeClass": "Variable",
             "DisplayName": "instanceConverted",
-            "DataTypeDotnet": "Variant",
             "SampleValue": "",
             "DataTypeOpcUa": {
               "Name": "Root.Types.DataTypes.BaseDataType.Structure.IoT_DeviceConverted",
@@ -39,7 +38,6 @@
                 "NodeIdentifier": "\u0022Root.Objects.IoT data.instanceConverted.instanceConverted[0]\u0022",
                 "NodeClass": "Variable",
                 "DisplayName": "instanceConverted[0]",
-                "DataTypeDotnet": "object",
                 "SampleValue": "",
                 "DataTypeOpcUa": {
                   "Name": "Root.Types.DataTypes.BaseDataType.Structure.IoT_DeviceConverted",
@@ -53,7 +51,6 @@
                     "NodeIdentifier": "\u0022Root.Objects.IoT data.instanceConverted.instanceConverted[0].deviceId\u0022",
                     "NodeClass": "Variable",
                     "DisplayName": "deviceId",
-                    "DataTypeDotnet": "string",
                     "SampleValue": "",
                     "DataTypeOpcUa": {
                       "Name": "String",
@@ -68,7 +65,6 @@
                     "NodeIdentifier": "\u0022Root.Objects.IoT data.instanceConverted.instanceConverted[0].deviceValue\u0022",
                     "NodeClass": "Variable",
                     "DisplayName": "deviceValue",
-                    "DataTypeDotnet": "float",
                     "SampleValue": "-999,9",
                     "DataTypeOpcUa": {
                       "Name": "Float",
@@ -85,7 +81,6 @@
                 "NodeIdentifier": "\u0022Root.Objects.IoT data.instanceConverted.instanceConverted[1]\u0022",
                 "NodeClass": "Variable",
                 "DisplayName": "instanceConverted[1]",
-                "DataTypeDotnet": "object",
                 "SampleValue": "",
                 "DataTypeOpcUa": {
                   "Name": "Root.Types.DataTypes.BaseDataType.Structure.IoT_DeviceConverted",
@@ -99,7 +94,6 @@
                     "NodeIdentifier": "\u0022Root.Objects.IoT data.instanceConverted.instanceConverted[1].deviceId\u0022",
                     "NodeClass": "Variable",
                     "DisplayName": "deviceId",
-                    "DataTypeDotnet": "string",
                     "SampleValue": "",
                     "DataTypeOpcUa": {
                       "Name": "String",
@@ -114,7 +108,6 @@
                     "NodeIdentifier": "\u0022Root.Objects.IoT data.instanceConverted.instanceConverted[1].deviceValue\u0022",
                     "NodeClass": "Variable",
                     "DisplayName": "deviceValue",
-                    "DataTypeDotnet": "float",
                     "SampleValue": "-999,9",
                     "DataTypeOpcUa": {
                       "Name": "Float",
@@ -129,7 +122,6 @@
                     "NodeIdentifier": "\u0022Root.Objects.IoT data.instanceConverted.instanceConverted[1].deviceDescription\u0022",
                     "NodeClass": "Variable",
                     "DisplayName": "deviceDescription",
-                    "DataTypeDotnet": "string",
                     "SampleValue": "",
                     "DataTypeOpcUa": {
                       "Name": "String",
