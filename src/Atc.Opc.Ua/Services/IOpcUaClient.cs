@@ -181,6 +181,7 @@ public interface IOpcUaClient : IDisposable
     /// <param name="cancellationToken">Cancellation token for the operation.</param>
     /// <returns>The variable, or <see langword="null"/> when the node doesn't exist.</returns>
     /// <exception cref="ArgumentException">The node isn't a Variable, or <paramref name="nodeId"/> isn't a valid node id.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="nodeVariableReadDepth"/> is negative.</exception>
     Task<NodeVariable?> ReadNodeVariableAsync(
         string nodeId,
         bool includeSampleValue,
@@ -197,6 +198,7 @@ public interface IOpcUaClient : IDisposable
     /// <param name="cancellationToken">Cancellation token for the operation.</param>
     /// <returns>The variables, in the order of <paramref name="nodeIds"/>; a node that doesn't exist is left out, with a warning.</returns>
     /// <exception cref="ArgumentException">A node isn't a Variable, or a node id is missing or invalid.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="nodeVariableReadDepth"/> is negative.</exception>
     Task<IList<NodeVariable>> ReadNodeVariablesAsync(
         string[] nodeIds,
         bool includeSampleValues,
@@ -225,6 +227,7 @@ public interface IOpcUaClient : IDisposable
     /// <param name="cancellationToken">Cancellation token for the operation.</param>
     /// <returns>The object, or <see langword="null"/> when the node doesn't exist.</returns>
     /// <exception cref="ArgumentException">The node isn't an Object, or <paramref name="nodeId"/> isn't a valid node id.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A depth is negative.</exception>
     Task<NodeObject?> ReadNodeObjectAsync(
         string nodeId,
         bool includeObjects,

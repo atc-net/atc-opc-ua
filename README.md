@@ -1135,6 +1135,8 @@ var results = await client.ExecuteMethodAsync(parentNodeId, methodNodeId, ["3", 
 
 **The variable depth counts as documented.** `nodeVariableReadDepth`, the scanner's `VariableDepth` and the CLI's `--variable-depth` and `--node-variable-read-depth` are how many levels of child variables are read below an object's own variables, or below the variable a read starts at. In 3.x, an object read with depth 0 returned none of its variables, and from depth 2 up each level counted twice, so depth 3 read as deep as depth 2. Depths 1 and 2 read the same as before.
 
+**A negative depth throws** an `ArgumentOutOfRangeException` in `ReadNodeVariableAsync`, `ReadNodeVariablesAsync` and `ReadNodeObjectAsync`, as the scanner already did. 3.x read it as 0.
+
 **Array values are JSON text,** e.g. `[1,2]` and `["a","b;c"]`, in sample values, subscription values and method results. 3.x used `{1|2}`, which couldn't be read back when an element contained `|`. A Byte array is `[1,255]` like any other array, and an XmlElement array holds the elements' XML.
 
 **A variable is an array by its ValueRank.** 3.x read a variable as an array only when the server gave its `ArrayDimensions`, which servers often leave empty, e.g. for an array of any length; such an array was read as a single value. Now `DataTypeOpcUa.IsArray` is `true` and `DataTypeDotnet` is an array type, e.g. `int[]`, so a scan saved with 3.x can show these variables differently from a new one.

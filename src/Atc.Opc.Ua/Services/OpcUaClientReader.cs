@@ -26,6 +26,7 @@ public partial class OpcUaClient
         CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(nodeId);
+        ArgumentOutOfRangeException.ThrowIfNegative(nodeVariableReadDepth);
 
         return ReadReportingSkippedNodesAsync(
                 skippedNodeIds,
@@ -52,6 +53,8 @@ public partial class OpcUaClient
             throw new ArgumentException("A node id is missing or blank.", nameof(nodeIds));
         }
 
+        ArgumentOutOfRangeException.ThrowIfNegative(nodeVariableReadDepth);
+
         return InvokeReadNodeVariablesAsync([.. nodeIds.Select(x => x.Trim())], includeSampleValues, nodeVariableReadDepth, cancellationToken)
             .NormalizeCancellation(cancellationToken);
     }
@@ -72,6 +75,8 @@ public partial class OpcUaClient
         CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(nodeId);
+        ArgumentOutOfRangeException.ThrowIfNegative(nodeObjectReadDepth);
+        ArgumentOutOfRangeException.ThrowIfNegative(nodeVariableReadDepth);
 
         return ReadReportingSkippedNodesAsync(
                 skippedNodeIds,
