@@ -36,6 +36,25 @@ public sealed class BrowserFactoryTests
         Assert.True(browser.IncludeSubtypes);
     }
 
+    [Fact]
+    public void GetPropertyBrowser_ShouldBrowseHasPropertyVariables()
+    {
+        // Arrange
+        using var session = CreateSession();
+
+        // Act
+        var browser = BrowserFactory.GetPropertyBrowser(session);
+
+        // Assert
+        browser.Should().BeEquivalentTo(new
+        {
+            BrowseDirection = BrowseDirection.Forward,
+            NodeClassMask = (uint)NodeClass.Variable,
+            ReferenceTypeId = ReferenceTypeIds.HasProperty,
+            IncludeSubtypes = true,
+        });
+    }
+
     private static ISession CreateSession()
     {
         var session = Substitute.For<ISession>();

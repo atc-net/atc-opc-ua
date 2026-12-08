@@ -25,13 +25,7 @@ public sealed class PublicApiTests
             "ApplicationConfigurationFactory.Create: ApplicationConfiguration, ITelemetryContext",
         ];
 
-        string[] usedOnlyInsideTheLibrary =
-        [
-            "BrowserFactory.GetBackwardsBrowser: Browser, ISession",
-            "BrowserFactory.GetForwardBrowser: Browser, ISession",
-        ];
-
-        string[] expected = [.. sessionAccess, .. stackConfiguration, .. usedOnlyInsideTheLibrary];
+        string[] expected = [.. sessionAccess, .. stackConfiguration];
 
         // Act
         var actual = FindMembersUsingStackTypes(typeof(OpcUaClient).Assembly);

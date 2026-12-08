@@ -25,13 +25,7 @@ internal static class SessionPropertyExtensions
         string propertyName,
         CancellationToken cancellationToken)
     {
-        var browser = new Browser(session)
-        {
-            BrowseDirection = BrowseDirection.Forward,
-            ReferenceTypeId = ReferenceTypeIds.HasProperty,
-            IncludeSubtypes = true,
-            NodeClassMask = (int)NodeClass.Variable,
-        };
+        var browser = BrowserFactory.GetPropertyBrowser(session);
 
         var references = await browser.BrowseAsync(nodeId, cancellationToken);
 
