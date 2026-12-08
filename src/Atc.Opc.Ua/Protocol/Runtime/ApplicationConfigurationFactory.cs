@@ -1,6 +1,6 @@
 namespace Atc.Opc.Ua.Protocol.Runtime;
 
-public static class ApplicationConfigurationFactory
+internal static class ApplicationConfigurationFactory
 {
     public static ApplicationConfiguration Create(
         string applicationName,

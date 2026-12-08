@@ -13,19 +13,11 @@ public sealed class PublicApiTests
     {
         // Arrange
         // The way through to the stack's session, kept on purpose.
-        string[] sessionAccess =
+        string[] expected =
         [
             "IOpcUaClient.Session: ISession",
             "OpcUaClient.Session: ISession",
         ];
-
-        // Builds the stack's configuration; the README shows calling it.
-        string[] stackConfiguration =
-        [
-            "ApplicationConfigurationFactory.Create: ApplicationConfiguration, ITelemetryContext",
-        ];
-
-        string[] expected = [.. sessionAccess, .. stackConfiguration];
 
         // Act
         var actual = FindMembersUsingStackTypes(typeof(OpcUaClient).Assembly);

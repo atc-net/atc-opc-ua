@@ -1058,15 +1058,7 @@ The output is a table of the enum's members with their Value, Name, DisplayName 
 
 **The OPC UA stack is version 2.0.** 3.x used OPC Foundation's 1.5. Code that only uses this library's own types needs no change. Code that uses the stack's types, e.g. through `IOpcUaClient.Session`, or a `NodeId`, `StatusCode` or `Variant` of its own, may: `NodeId` and `StatusCode` are structs, arrays are `ArrayOf<T>`, and most session calls are async. See the OPC Foundation's [migration guide](https://github.com/OPCFoundation/UA-.NETStandard/tree/2.0.3/docs/migrate/2.0.x).
 
-**`ApplicationConfigurationFactory.Create` takes an `ITelemetryContext`,** which the stack needs for its certificate checks. `OpcUaClient` passes its own; only code that calls `Create` itself changes:
-
-```csharp
-// 3.x
-var configuration = ApplicationConfigurationFactory.Create(applicationName, securityOptions);
-
-// 4.0: e.g. a class derived from the stack's TelemetryContextBase, with your ILoggerFactory
-var configuration = ApplicationConfigurationFactory.Create(applicationName, securityOptions, telemetry);
-```
+**`ApplicationConfigurationFactory` is internal.** `OpcUaClient` builds the stack's configuration itself. To use the stack directly, use `IOpcUaClient.Session`.
 
 **Failures throw instead of returning `(Succeeded, …, ErrorMessage)`.** Every method of `IOpcUaClient`, `IOpcUaScanner` and `IOpcUaNodeBrowser` returns its result, or a `Task`, and throws when it fails; a read returns `null` only for a node that doesn't exist. See [When a call fails](#when-a-call-fails).
 
