@@ -1060,6 +1060,8 @@ The output is a table of the enum's members with their Value, Name, DisplayName 
 
 **`ApplicationConfigurationFactory` is internal.** `OpcUaClient` builds the stack's configuration itself. To use the stack directly, use `IOpcUaClient.Session`.
 
+**`ITransportQuotaConfig` is gone.** Nothing in the library used it. The client's transport limits, e.g. the 4 MB message size, are as before.
+
 **Failures throw instead of returning `(Succeeded, …, ErrorMessage)`.** Every method of `IOpcUaClient`, `IOpcUaScanner` and `IOpcUaNodeBrowser` returns its result, or a `Task`, and throws when it fails; a read returns `null` only for a node that doesn't exist. See [When a call fails](#when-a-call-fails).
 
 ```csharp

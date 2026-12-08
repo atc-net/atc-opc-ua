@@ -2,6 +2,16 @@ namespace Atc.Opc.Ua.Protocol.Runtime;
 
 internal static class ApplicationConfigurationFactory
 {
+    // The stack's transport limits for the client's connection.
+    private const int SecurityTokenLifetime = 60 * 60 * 1000;
+    private const int ChannelLifetime = 300 * 1000;
+    private const int MaxBufferSize = (64 * 1024) - 1;
+    private const int MaxMessageSize = 4 * 1024 * 1024;
+    private const int MaxArrayLength = (64 * 1024) - 1;
+    private const int MaxByteStringLength = 1024 * 1024;
+    private const int MaxStringLength = (128 * 1024) - 256;
+    private const int OperationTimeout = 120 * 1000;
+
     public static ApplicationConfiguration Create(
         string applicationName,
         OpcUaSecurityOptions opcUaSecurityOptions,
@@ -47,7 +57,7 @@ internal static class ApplicationConfigurationFactory
                 RejectSHA1SignedCertificates = opcUaSecurityOptions.RejectSha1SignedCertificates,
                 RejectUnknownRevocationStatus = opcUaSecurityOptions.RejectUnknownRevocationStatus,
             },
-            TransportQuotas = TransportQuotaConfigExtensions.DefaultTransportQuotas(),
+            TransportQuotas = CreateTransportQuotas(),
             ServerConfiguration = new ServerConfiguration(),
             ClientConfiguration = new ClientConfiguration(),
             TraceConfiguration = new TraceConfiguration
@@ -74,4 +84,17 @@ internal static class ApplicationConfigurationFactory
         => name.Contains('=', StringComparison.Ordinal)
             ? name
             : $"CN={name}";
+
+    private static TransportQuotas CreateTransportQuotas()
+        => new()
+        {
+            MaxMessageSize = MaxMessageSize,
+            OperationTimeout = OperationTimeout,
+            MaxStringLength = MaxStringLength,
+            MaxByteStringLength = MaxByteStringLength,
+            MaxArrayLength = MaxArrayLength,
+            MaxBufferSize = MaxBufferSize,
+            ChannelLifetime = ChannelLifetime,
+            SecurityTokenLifetime = SecurityTokenLifetime,
+        };
 }

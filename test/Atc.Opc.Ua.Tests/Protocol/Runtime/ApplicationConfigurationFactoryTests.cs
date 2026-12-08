@@ -24,4 +24,27 @@ public sealed class ApplicationConfigurationFactoryTests
         // Assert
         configuration.SecurityConfiguration.ApplicationCertificate.SubjectName.Should().Be("CN=OpcUaClient");
     }
+
+    [Fact]
+    public void Create_ShouldSetTheTransportQuotas()
+    {
+        // Arrange
+        var telemetry = new StackTelemetryContext(NullLoggerFactory.Instance);
+
+        // Act
+        var configuration = ApplicationConfigurationFactory.Create("OpcUaClient", new OpcUaSecurityOptions(), telemetry);
+
+        // Assert
+        configuration.TransportQuotas.Should().BeEquivalentTo(new
+        {
+            MaxMessageSize = 4_194_304,
+            OperationTimeout = 120_000,
+            MaxStringLength = 130_816,
+            MaxByteStringLength = 1_048_576,
+            MaxArrayLength = 65_535,
+            MaxBufferSize = 65_535,
+            ChannelLifetime = 300_000,
+            SecurityTokenLifetime = 3_600_000,
+        });
+    }
 }
