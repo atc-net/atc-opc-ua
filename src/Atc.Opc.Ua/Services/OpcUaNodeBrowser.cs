@@ -12,6 +12,10 @@ public partial class OpcUaNodeBrowser : IOpcUaNodeBrowser
 
     private readonly ILogger<OpcUaNodeBrowser> logger;
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="OpcUaNodeBrowser"/> class.
+    /// </summary>
+    /// <param name="logger">The logger.</param>
     public OpcUaNodeBrowser(ILogger<OpcUaNodeBrowser> logger)
         => this.logger = logger;
 

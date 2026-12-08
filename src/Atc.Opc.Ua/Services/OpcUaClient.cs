@@ -42,9 +42,7 @@ public partial class OpcUaClient : IOpcUaClient
 
     private bool disposed;
 
-    /// <summary>
-    /// Gets the current session with the OPC UA server.
-    /// </summary>
+    /// <inheritdoc/>
     public ISession? Session { get; private set; }
 
     /// <summary>
@@ -55,6 +53,17 @@ public partial class OpcUaClient : IOpcUaClient
     private ISession CurrentSession
         => Session ?? throw new InvalidOperationException(NotConnectedMessage);
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="OpcUaClient"/> class. It sets up the client's certificate, creating
+    /// one on the first start, but doesn't connect: call <see cref="ConnectAsync(Uri, CancellationToken)"/> for that.
+    /// </summary>
+    /// <param name="logger">The logger.</param>
+    /// <param name="opcUaSecurityOptions">Where the certificates are kept, and how the server's certificate is checked.</param>
+    /// <param name="opcUaClientOptions">The client's application name and URI, and the session timeout.</param>
+    /// <param name="opcUaClientKeepAliveOptions">How the client checks the connection and reconnects.</param>
+    /// <exception cref="ArgumentNullException">An argument, or its <c>Value</c>, is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><see cref="OpcUaSecurityOptions.ServerCertificateValidation"/> isn't a defined value.</exception>
+    /// <exception cref="CertificateValidationException">The client's certificate can't be found or created.</exception>
     public OpcUaClient(
         ILogger<OpcUaClient> logger,
         IOptions<OpcUaSecurityOptions> opcUaSecurityOptions,
@@ -84,6 +93,14 @@ public partial class OpcUaClient : IOpcUaClient
         configuration.CertificateManager.AcceptError = AcceptServerCertificateError;
     }
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="OpcUaClient"/> class with the default client and keep-alive options.
+    /// </summary>
+    /// <param name="logger">The logger.</param>
+    /// <param name="opcUaSecurityOptions">Where the certificates are kept, and how the server's certificate is checked.</param>
+    /// <exception cref="ArgumentNullException">An argument, or its <c>Value</c>, is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><see cref="OpcUaSecurityOptions.ServerCertificateValidation"/> isn't a defined value.</exception>
+    /// <exception cref="CertificateValidationException">The client's certificate can't be found or created.</exception>
     public OpcUaClient(
         ILogger<OpcUaClient> logger,
         IOptions<OpcUaSecurityOptions> opcUaSecurityOptions)
@@ -95,6 +112,13 @@ public partial class OpcUaClient : IOpcUaClient
     {
     }
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="OpcUaClient"/> class with the default options: the certificates
+    /// are kept under <c>opc/pki</c>, and the server's certificate is checked.
+    /// </summary>
+    /// <param name="logger">The logger.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="logger"/> is <see langword="null"/>.</exception>
+    /// <exception cref="CertificateValidationException">The client's certificate can't be found or created.</exception>
     public OpcUaClient(ILogger<OpcUaClient> logger)
         : this(
             logger,

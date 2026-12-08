@@ -7,6 +7,10 @@ public partial class OpcUaScanner : IOpcUaScanner
 {
     private const string NotConnectedMessage = "The client isn't connected. Call ConnectAsync first.";
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="OpcUaScanner"/> class.
+    /// </summary>
+    /// <param name="logger">The logger.</param>
     public OpcUaScanner(ILogger<OpcUaScanner> logger)
         => this.logger = logger;
 
