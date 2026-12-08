@@ -29,14 +29,6 @@ public sealed class PublicApiTests
         [
             "BrowserFactory.GetBackwardsBrowser: Browser, ISession",
             "BrowserFactory.GetForwardBrowser: Browser, ISession",
-            "IdTypeExtensions.GetIdentifierTypeName: IdType",
-            "NodeIdExtensions.GetIdentifierAsString: NodeId",
-            "ReferenceDescriptionExtensions.MapToNodeObject: ReferenceDescription",
-            "TransportQuotaConfigExtensions.DefaultTransportQuotas: TransportQuotas",
-            "TransportQuotaConfigExtensions.ToEndpointConfiguration: EndpointConfiguration",
-            "TransportQuotaConfigExtensions.ToTransportQuotas: TransportQuotas",
-            "VariableNodeExtensions.CreateBasicDotNetTypeDescriptor: VariableNode",
-            "VariableNodeExtensions.CreateBasicOpcUaDataType: VariableNode",
         ];
 
         string[] expected = [.. sessionAccess, .. stackConfiguration, .. usedOnlyInsideTheLibrary];

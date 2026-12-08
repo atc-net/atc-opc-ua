@@ -1,7 +1,7 @@
 // ReSharper disable InvertIf
 namespace Atc.Opc.Ua.Extensions;
 
-public static class ReferenceDescriptionExtensions
+internal static class ReferenceDescriptionExtensions
 {
     public static NodeObject? MapToNodeObject(
         this ReferenceDescription? node,

@@ -1,6 +1,6 @@
 namespace Atc.Opc.Ua.Extensions;
 
-public static class VariableNodeExtensions
+internal static class VariableNodeExtensions
 {
     public static OpcUaDataType CreateBasicOpcUaDataType(
         this VariableNode variableNode)

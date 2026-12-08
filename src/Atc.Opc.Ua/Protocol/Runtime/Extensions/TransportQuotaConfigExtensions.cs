@@ -3,7 +3,7 @@ namespace Atc.Opc.Ua.Protocol.Runtime.Extensions;
 /// <summary>
 /// Transport quota config extensions.
 /// </summary>
-public static class TransportQuotaConfigExtensions
+internal static class TransportQuotaConfigExtensions
 {
     /// <summary>
     /// Default values for transport quotas.

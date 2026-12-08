@@ -3,7 +3,7 @@ namespace Atc.Opc.Ua.Extensions;
 /// <summary>
 /// Extension methods for OPC UA NodeId.
 /// </summary>
-public static class NodeIdExtensions
+internal static class NodeIdExtensions
 {
     /// <summary>
     /// What <see cref="NodeBase.NodeIdentifier"/> holds for an opaque identifier. Consumers compare it, so it stays.

@@ -1,6 +1,6 @@
 namespace Atc.Opc.Ua.Extensions;
 
-public static class IdTypeExtensions
+internal static class IdTypeExtensions
 {
     public static string GetIdentifierTypeName(this IdType idType)
         => idType switch
