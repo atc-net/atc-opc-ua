@@ -27,18 +27,23 @@ public partial class OpcUaClient : IOpcUaClient
     private static readonly TimeSpan StaleSessionCloseTimeout = TimeSpan.FromSeconds(5);
 
     private readonly StackTelemetryContext telemetry;
-    private readonly ApplicationInstance application;
-    private readonly ApplicationConfiguration configuration;
     private readonly OpcUaSecurityOptions securityOptions;
     private readonly OpcUaClientOptions clientOptions;
     private readonly OpcUaClientKeepAliveOptions keepAliveOptions;
     private readonly EnumMemberResolver enumMemberResolver;
     private readonly DataTypeInfoResolver dataTypeInfoResolver;
 
+    // Lets one call at a time set up the client's application.
+    private readonly SemaphoreSlim applicationGate = new(1, 1);
+
     // The OPC UA stack raises keep-alive events from several threads at once; this guards the reconnect state.
     private readonly Lock reconnectLock = new();
     private SessionReconnectHandler? reconnectHandler;
     private int consecutiveKeepAliveFailures;
+
+    // The client's application and its configuration, which the first connect sets up.
+    private ApplicationInstance? application;
+    private ApplicationConfiguration? configuration;
 
     private bool disposed;
 
@@ -54,8 +59,8 @@ public partial class OpcUaClient : IOpcUaClient
         => Session ?? throw new InvalidOperationException(NotConnectedMessage);
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="OpcUaClient"/> class. It sets up the client's certificate, creating
-    /// one on the first start, but doesn't connect: call <see cref="ConnectAsync(Uri, CancellationToken)"/> for that.
+    /// Initializes a new instance of the <see cref="OpcUaClient"/> class. It only keeps the options: the first
+    /// <see cref="ConnectAsync(Uri, CancellationToken)"/> sets up the client's certificate, creating one if there's none.
     /// </summary>
     /// <param name="opcUaSecurityOptions">Where the certificates are kept, and how the server's certificate is checked.</param>
     /// <param name="opcUaClientOptions">The client's application name and URI, and the session timeout.</param>
@@ -65,7 +70,6 @@ public partial class OpcUaClient : IOpcUaClient
     /// </param>
     /// <exception cref="ArgumentNullException">An options argument, or its <c>Value</c>, is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><see cref="OpcUaSecurityOptions.ServerCertificateValidation"/> isn't a defined value.</exception>
-    /// <exception cref="CertificateValidationException">The client's certificate can't be found or created.</exception>
     public OpcUaClient(
         IOptions<OpcUaSecurityOptions> opcUaSecurityOptions,
         IOptions<OpcUaClientOptions> opcUaClientOptions,
@@ -91,9 +95,6 @@ public partial class OpcUaClient : IOpcUaClient
                 $"'{securityOptions.ServerCertificateValidation}' isn't a {nameof(ServerCertificateValidation)} value.",
                 nameof(opcUaSecurityOptions));
         }
-
-        (application, configuration) = BuildAndValidateOpcUaApplicationAsync().GetAwaiter().GetResult();
-        configuration.CertificateManager.AcceptError = AcceptServerCertificateError;
     }
 
     /// <summary>
@@ -107,7 +108,6 @@ public partial class OpcUaClient : IOpcUaClient
     /// <paramref name="opcUaSecurityOptions"/>, or its <c>Value</c>, is <see langword="null"/>.
     /// </exception>
     /// <exception cref="ArgumentException"><see cref="OpcUaSecurityOptions.ServerCertificateValidation"/> isn't a defined value.</exception>
-    /// <exception cref="CertificateValidationException">The client's certificate can't be found or created.</exception>
     public OpcUaClient(
         IOptions<OpcUaSecurityOptions> opcUaSecurityOptions,
         ILoggerFactory? loggerFactory = null)
@@ -126,7 +126,6 @@ public partial class OpcUaClient : IOpcUaClient
     /// <param name="loggerFactory">
     /// The loggers for the client and the OPC UA stack, or <see langword="null"/> for no logging.
     /// </param>
-    /// <exception cref="CertificateValidationException">The client's certificate can't be found or created.</exception>
     public OpcUaClient(ILoggerFactory? loggerFactory = null)
         : this(
             new OptionsWrapper<OpcUaSecurityOptions>(new OpcUaSecurityOptions()),
@@ -272,15 +271,16 @@ public partial class OpcUaClient : IOpcUaClient
 
         LogSessionConnecting(serverUri.AbsoluteUri);
 
+        var applicationConfiguration = await GetConfigurationAsync(cancellationToken);
         var useSecurity = !string.IsNullOrEmpty(userName) && !string.IsNullOrEmpty(password);
-        var endpoint = await GetServerEndpointAsync(serverUri, useSecurity, cancellationToken);
+        var endpoint = await GetServerEndpointAsync(applicationConfiguration, serverUri, useSecurity, cancellationToken);
         var userIdentity = BuildUserIdentity(userName, password);
 
         Session session;
 
         try
         {
-            session = await CreateSessionAsync(endpoint, userIdentity, cancellationToken);
+            session = await CreateSessionAsync(applicationConfiguration, endpoint, userIdentity, cancellationToken);
         }
         catch (ServiceResultException ex) when (ServerCertificateValidationPolicy.FindErrorRefusedWithoutHandler(ex) is { } error)
         {
@@ -321,24 +321,26 @@ public partial class OpcUaClient : IOpcUaClient
     /// if the server offers none that this client supports, an endpoint without security is used, and a warning is
     /// logged.
     /// </summary>
+    /// <param name="applicationConfiguration">The client's configuration.</param>
     /// <param name="serverUri">The URI of the server.</param>
     /// <param name="useSecurity">Indicates whether to use security while connecting.</param>
     /// <param name="cancellationToken">Cancellation token for the operation.</param>
     /// <returns>The configured endpoint on the server.</returns>
     /// <exception cref="ServiceResultException">The server offers no endpoint for the URI's scheme.</exception>
     private async Task<ConfiguredEndpoint> GetServerEndpointAsync(
+        ApplicationConfiguration applicationConfiguration,
         Uri serverUri,
         bool useSecurity,
         CancellationToken cancellationToken = default)
     {
-        var endpointDescription = await CoreClientUtils.SelectEndpointAsync(configuration, serverUri.AbsoluteUri, useSecurity, telemetry, cancellationToken);
+        var endpointDescription = await CoreClientUtils.SelectEndpointAsync(applicationConfiguration, serverUri.AbsoluteUri, useSecurity, telemetry, cancellationToken);
 
         // The OPC UA stack never picks an endpoint without security when security was asked for. Servers that only
         // offer None exist, so ask again without security, and say so.
         if (endpointDescription is null && useSecurity)
         {
             LogSessionNoSecureEndpoint(serverUri.AbsoluteUri);
-            endpointDescription = await CoreClientUtils.SelectEndpointAsync(configuration, serverUri.AbsoluteUri, useSecurity: false, telemetry, cancellationToken);
+            endpointDescription = await CoreClientUtils.SelectEndpointAsync(applicationConfiguration, serverUri.AbsoluteUri, useSecurity: false, telemetry, cancellationToken);
         }
 
         if (endpointDescription is null)
@@ -346,7 +348,7 @@ public partial class OpcUaClient : IOpcUaClient
             throw new ServiceResultException(StatusCodes.BadNotConnected, $"The server at '{serverUri.AbsoluteUri}' offers no endpoint to connect to.");
         }
 
-        var endpointConfiguration = EndpointConfiguration.Create(configuration);
+        var endpointConfiguration = EndpointConfiguration.Create(applicationConfiguration);
         return new ConfiguredEndpoint(collection: null, endpointDescription, endpointConfiguration);
     }
 
@@ -401,20 +403,22 @@ public partial class OpcUaClient : IOpcUaClient
     /// <summary>
     /// Asynchronously creates a new session with the specified endpoint and user identity.
     /// </summary>
+    /// <param name="applicationConfiguration">The client's configuration.</param>
     /// <param name="endpoint">The endpoint configuration.</param>
     /// <param name="userIdentity">The user identity.</param>
     /// <returns>A task representing the asynchronous operation, with the created session as result.</returns>
     private async Task<Session> CreateSessionAsync(
+        ApplicationConfiguration applicationConfiguration,
         ConfiguredEndpoint endpoint,
         IUserIdentity userIdentity,
         CancellationToken cancellationToken = default)
     {
         var session = await new DefaultSessionFactory(telemetry).CreateAsync(
-            configuration,
+            applicationConfiguration,
             endpoint,
             updateBeforeConnect: false,
             checkDomain: false,
-            configuration.ApplicationName + Guid.NewGuid(),
+            applicationConfiguration.ApplicationName + Guid.NewGuid(),
             clientOptions.SessionTimeoutMilliseconds,
             userIdentity,
             preferredLocales: default,
@@ -435,6 +439,34 @@ public partial class OpcUaClient : IOpcUaClient
         => string.IsNullOrEmpty(userName) || string.IsNullOrEmpty(password)
             ? new UserIdentity(new AnonymousIdentityToken())
             : new UserIdentity(userName, Encoding.UTF8.GetBytes(password));
+
+    /// <summary>
+    /// The client's configuration. The first call sets up the client's application and certificate, creating the
+    /// certificate if there's none. A call that fails keeps nothing, so the next call tries again.
+    /// </summary>
+    /// <param name="cancellationToken">Cancellation token for the operation.</param>
+    /// <returns>The configuration.</returns>
+    /// <exception cref="CertificateValidationException">The client's certificate can't be found or created.</exception>
+    internal async Task<ApplicationConfiguration> GetConfigurationAsync(
+        CancellationToken cancellationToken)
+    {
+        await applicationGate.WaitAsync(cancellationToken);
+
+        try
+        {
+            if (configuration is null)
+            {
+                (application, configuration) = await BuildAndValidateOpcUaApplicationAsync(cancellationToken);
+                configuration.CertificateManager.AcceptError = AcceptServerCertificateError;
+            }
+
+            return configuration;
+        }
+        finally
+        {
+            applicationGate.Release();
+        }
+    }
 
     /// <summary>
     /// Asynchronously builds and validates an OPC UA application instance.
@@ -680,7 +712,7 @@ public partial class OpcUaClient : IOpcUaClient
         {
             try
             {
-                configuration.CertificateManager.AcceptError = null;
+                configuration?.CertificateManager.AcceptError = null;
             }
             catch
             {
@@ -689,6 +721,7 @@ public partial class OpcUaClient : IOpcUaClient
 
             CleanupSubscription();
             subscriptionGate.Dispose();
+            applicationGate.Dispose();
 
             try
             {
@@ -738,7 +771,10 @@ public partial class OpcUaClient : IOpcUaClient
 
             try
             {
-                TaskHelper.RunSync(async () => await application.DisposeAsync());
+                if (application is { } instance)
+                {
+                    TaskHelper.RunSync(async () => await instance.DisposeAsync());
+                }
             }
             catch
             {

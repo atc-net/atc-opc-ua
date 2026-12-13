@@ -5,7 +5,7 @@ public sealed class OpcUaClientApplicationUriTests : IDisposable
     private readonly string pkiRootPath = Path.Combine(Path.GetTempPath(), "atc-opc-ua-tests", Guid.NewGuid().ToString("N"));
 
     [Fact]
-    public void Constructor_ExistingCertificateAndNoApplicationUri_ShouldUseTheCertificate()
+    public async Task GetConfigurationAsync_ExistingCertificateAndNoApplicationUri_ShouldUseTheCertificate()
     {
         // Arrange
         var certificateFileName = CreateCertificateMadeByAnotherTool(
@@ -18,8 +18,10 @@ public sealed class OpcUaClientApplicationUriTests : IDisposable
             ApplicationCertificate = { SubjectName = "existing-certificate" },
         };
 
-        // Act
         using var client = new OpcUaClient(new OptionsWrapper<OpcUaSecurityOptions>(securityOptions));
+
+        // Act
+        await client.GetConfigurationAsync(TestContext.Current.CancellationToken);
 
         // Assert
         Directory.GetFiles(Path.Combine(pkiRootPath, "own", "certs"))

@@ -131,6 +131,9 @@ public interface IOpcUaClient : IDisposable
     /// <param name="serverUri">The server, e.g. <c>opc.tcp://localhost:50000</c>.</param>
     /// <param name="cancellationToken">Cancellation token for the operation.</param>
     /// <returns>A task that completes when the client is connected.</returns>
+    /// <exception cref="CertificateValidationException">
+    /// On the first connect: the client's certificate can't be found or created.
+    /// </exception>
     Task ConnectAsync(
         Uri serverUri,
         CancellationToken cancellationToken = default);
@@ -147,6 +150,9 @@ public interface IOpcUaClient : IDisposable
     /// <param name="password">The password.</param>
     /// <param name="cancellationToken">Cancellation token for the operation.</param>
     /// <returns>A task that completes when the client is connected.</returns>
+    /// <exception cref="CertificateValidationException">
+    /// On the first connect: the client's certificate can't be found or created.
+    /// </exception>
     Task ConnectAsync(
         Uri serverUri,
         string userName,

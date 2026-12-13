@@ -510,7 +510,7 @@ flowchart LR
 
 | Folder | What's in it | Who puts it there |
 |---|---|---|
-| `own/` | The client's certificate and private key | The client, on its first start, unless you put your own there |
+| `own/` | The client's certificate and private key | The client, on its first connect, unless you put your own there |
 | `trusted/certs/`, `trusted/crl/` | Server certificates and CA certificates the client trusts, and those CAs' revocation lists | You |
 | `issuers/certs/`, `issuers/crl/` | CA certificates that only complete a chain, and their revocation lists. They don't make a certificate trusted | You |
 | `rejected/certs/` | Server certificates the client refused | The OPC UA stack, when it refuses one |
@@ -1150,6 +1150,8 @@ var results = await client.ExecuteMethodAsync(parentNodeId, methodNodeId, ["3", 
 **A negative depth throws** an `ArgumentOutOfRangeException` in `ReadNodeVariableAsync`, `ReadNodeVariablesAsync` and `ReadNodeObjectAsync`, as the scanner already did. 3.x read it as 0.
 
 **The OPC UA stack's own log lines reach your logging.** 3.x gave the stack no logger, so its lines were lost, e.g. why a connection failed. They use categories that start with `Opc.Ua.`, so a filter on that prefix sets how many you see. The CLI shows only the stack's warnings and errors.
+
+**The client sets up its certificate on the first connect.** In 3.x, `new OpcUaClient(...)` read or created the client's certificate, and blocked the calling thread while it did, e.g. a desktop app's UI thread. In 4.0 the constructor only keeps the options: the first `ConnectAsync` sets up the certificate, and throws the `CertificateValidationException` that the constructor threw in 3.x.
 
 **Array values are JSON text,** e.g. `[1,2]` and `["a","b;c"]`, in sample values, subscription values and method results. 3.x used `{1|2}`, which couldn't be read back when an element contained `|`. A Byte array is `[1,255]` like any other array, and an XmlElement array holds the elements' XML.
 
