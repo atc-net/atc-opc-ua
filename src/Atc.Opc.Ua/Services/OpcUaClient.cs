@@ -604,6 +604,7 @@ public partial class OpcUaClient : IOpcUaClient
         }
 
         ISession? replaced = null;
+
         try
         {
             // Under the lock, so a disconnect can't run between the check and the swap.

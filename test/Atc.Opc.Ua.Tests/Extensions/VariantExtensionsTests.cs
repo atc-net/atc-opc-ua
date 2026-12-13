@@ -158,6 +158,7 @@ public sealed class VariantExtensionsTests
     {
         var original = CultureInfo.CurrentCulture;
         CultureInfo.CurrentCulture = culture;
+
         try
         {
             return action();

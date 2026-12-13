@@ -58,6 +58,7 @@ public partial class OpcUaClient
                     };
 
                     session.AddSubscription(subscription);
+
                     try
                     {
                         await subscription.CreateAsync(cancellationToken);

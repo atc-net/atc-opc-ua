@@ -117,6 +117,7 @@ public partial class OpcUaNodeBrowser : IOpcUaNodeBrowser
         LogReadAttributes(nodeId);
 
         Node? node;
+
         try
         {
             node = await session.ReadNodeAsync(NodeIdParser.Parse(nodeId, nameof(nodeId)), cancellationToken);

@@ -641,6 +641,7 @@ What gets logged:
       try
       {
           await client.ConnectAsync(serverUri, cancellationToken);
+
           try
           {
               var scan = await scanner.ScanAsync(client, options, cancellationToken);

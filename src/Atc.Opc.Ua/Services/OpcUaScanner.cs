@@ -60,6 +60,7 @@ public partial class OpcUaScanner : IOpcUaScanner
 
         var skippedNodeIds = new List<string>();
         NodeBase? root;
+
         try
         {
             root = await client.ReadNodeObjectAsync(
