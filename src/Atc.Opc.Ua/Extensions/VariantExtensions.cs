@@ -81,7 +81,7 @@ internal static class VariantExtensions
         {
             null => null,
             bool[] or sbyte[] or byte[] or short[] or ushort[] or int[] or uint[] or long[] or ulong[] or float[] or double[] or string[] => variant.AsBoxedObject(Variant.BoxingBehavior.Legacy),
-            DateTimeUtc[] dateTimes => dateTimes.Select(ToDateTime).ToArray(),
+            DateTimeUtc[] dateTimes => dateTimes.Select(ToDateTimeOrMinValue).ToArray(),
             ByteString[] byteStrings => byteStrings.Select(x => x.ToArray()).ToArray(),
             Uuid[] uuids => uuids.Select(x => x.Guid).ToArray(),
             LocalizedText[] texts => texts.Select(x => x.Text).ToArray(),
@@ -120,13 +120,14 @@ internal static class VariantExtensions
         };
 
     /// <summary>
-    /// A date and time as a <see cref="DateTime"/> in UTC. OPC UA's "no date" becomes <see cref="DateTime.MinValue"/>.
+    /// A date and time as a <see cref="DateTime"/> in UTC. OPC UA's "no date" becomes <see cref="DateTime.MinValue"/>,
+    /// not OPC UA's own minimum date, 1601-01-01.
     /// </summary>
     /// <param name="dateTime">The OPC UA date and time.</param>
     /// <returns>The date and time.</returns>
-    public static DateTime ToDateTime(this DateTimeUtc dateTime)
+    public static DateTime ToDateTimeOrMinValue(this DateTimeUtc dateTime)
         => dateTime.IsNull
-            ? DateTime.MinValue
+            ? DateTime.SpecifyKind(DateTime.MinValue, DateTimeKind.Utc)
             : dateTime.ToDateTime();
 
     /// <summary>
@@ -144,7 +145,7 @@ internal static class VariantExtensions
         {
             null => null,
             bool or sbyte or byte or short or ushort or int or uint or long or ulong or float or double or string => value,
-            DateTimeUtc dateTime => dateTime.ToDateTime(),
+            DateTimeUtc dateTime => dateTime.ToDateTimeOrMinValue(),
             ByteString byteString => byteString.ToArray(),
             Uuid uuid => uuid.Guid,
             LocalizedText text => text.Text,
@@ -205,7 +206,7 @@ internal static class VariantExtensions
         => value switch
         {
             null => NullText,
-            DateTimeUtc dateTime => dateTime.ToDateTime().ToString("O", CultureInfo.InvariantCulture),
+            DateTimeUtc dateTime => dateTime.ToDateTimeOrMinValue().ToString("O", CultureInfo.InvariantCulture),
             ByteString byteString => Convert.ToHexString(byteString.ToArray()),
             byte[] bytes => Convert.ToHexString(bytes),
             Uuid uuid => uuid.Guid.ToString(),

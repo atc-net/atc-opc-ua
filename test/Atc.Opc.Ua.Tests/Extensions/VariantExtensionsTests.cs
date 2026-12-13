@@ -77,6 +77,10 @@ public sealed class VariantExtensionsTests
         result.Should().Be("[\"2026-11-10T00:00:00.0000000Z\",\"2026-11-11T00:00:00.0000000Z\"]");
     }
 
+    [Fact]
+    public void ToInvariantString_NoDate_ShouldReturnMinValueInRoundTripFormat()
+        => new Variant(DateTimeUtc.MinValue).ToInvariantString().Should().Be("0001-01-01T00:00:00.0000000Z");
+
     [Theory]
     [InlineData(true, "True")]
     [InlineData(false, "False")]
@@ -124,6 +128,37 @@ public sealed class VariantExtensionsTests
 
         // Assert
         result.Should().Be(guid);
+    }
+
+    [Fact]
+    public void ToPlainValue_NoDate_ShouldReturnMinValueInUtc()
+    {
+        // Act
+        var result = new Variant(DateTimeUtc.MinValue).ToPlainValue();
+
+        // Assert
+        result.Should().BeOfType<DateTime>().Which.Should().Be(DateTime.MinValue).And.BeIn(DateTimeKind.Utc);
+    }
+
+    [Fact]
+    public void ToPlainValue_DateTimeArrayWithNoDate_ShouldReturnMinValueInUtcForIt()
+    {
+        // Arrange
+        var variant = new Variant(new[]
+        {
+            DateTimeUtc.MinValue,
+            new DateTimeUtc(new DateTime(2026, 11, 10, 0, 0, 0, DateTimeKind.Utc)),
+        });
+
+        // Act
+        var result = variant.ToPlainValue();
+
+        // Assert
+        result.Should().BeEquivalentTo(new[]
+        {
+            DateTime.SpecifyKind(DateTime.MinValue, DateTimeKind.Utc),
+            new DateTime(2026, 11, 10, 0, 0, 0, DateTimeKind.Utc),
+        });
     }
 
     [Fact]
