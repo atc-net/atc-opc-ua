@@ -10,9 +10,9 @@ public partial class OpcUaScanner : IOpcUaScanner
     /// <summary>
     /// Initializes a new instance of the <see cref="OpcUaScanner"/> class.
     /// </summary>
-    /// <param name="logger">The logger.</param>
-    public OpcUaScanner(ILogger<OpcUaScanner> logger)
-        => this.logger = logger;
+    /// <param name="loggerFactory">The loggers, or <see langword="null"/> for no logging.</param>
+    public OpcUaScanner(ILoggerFactory? loggerFactory = null)
+        => logger = (loggerFactory ?? NullLoggerFactory.Instance).CreateLogger<OpcUaScanner>();
 
     /// <inheritdoc/>
     public Task<NodeScanResult> ScanAsync(

@@ -5,12 +5,11 @@ public sealed class OpcUaScannerTests
     [Theory, AutoNSubstituteData]
     public async Task ScanAsync_ClientNotConnected_ShouldThrowInvalidOperationException(
         IOpcUaClient client,
-        ILogger<OpcUaScanner> logger,
         CancellationToken cancellationToken)
     {
         // Arrange
         client.IsConnected().Returns(false);
-        var scanner = new OpcUaScanner(logger);
+        var scanner = new OpcUaScanner();
 
         // Act
         var act = () => scanner.ScanAsync(client, new OpcUaScannerOptions(), cancellationToken);
@@ -35,12 +34,11 @@ public sealed class OpcUaScannerTests
     [Theory, AutoNSubstituteData]
     public async Task ScanAsync_NegativeObjectDepth_ShouldThrowArgumentOutOfRangeException(
         IOpcUaClient client,
-        ILogger<OpcUaScanner> logger,
         CancellationToken cancellationToken)
     {
         // Arrange
         client.IsConnected().Returns(true);
-        var scanner = new OpcUaScanner(logger);
+        var scanner = new OpcUaScanner();
 
         // Act
         var act = () => scanner.ScanAsync(client, new OpcUaScannerOptions { ObjectDepth = -1 }, cancellationToken);
@@ -65,12 +63,11 @@ public sealed class OpcUaScannerTests
     [Theory, AutoNSubstituteData]
     public async Task ScanAsync_NegativeVariableDepth_ShouldThrowArgumentOutOfRangeException(
         IOpcUaClient client,
-        ILogger<OpcUaScanner> logger,
         CancellationToken cancellationToken)
     {
         // Arrange
         client.IsConnected().Returns(true);
-        var scanner = new OpcUaScanner(logger);
+        var scanner = new OpcUaScanner();
 
         // Act
         var act = () => scanner.ScanAsync(client, new OpcUaScannerOptions { VariableDepth = -2 }, cancellationToken);
@@ -95,7 +92,6 @@ public sealed class OpcUaScannerTests
     [Theory, AutoNSubstituteData]
     public async Task ScanAsync_EmptyStartingNode_ShouldScanTheObjectsFolder(
         IOpcUaClient client,
-        ILogger<OpcUaScanner> logger,
         CancellationToken cancellationToken)
     {
         // Arrange
@@ -115,7 +111,7 @@ public sealed class OpcUaScannerTests
             skippedNodeIds: Arg.Any<ICollection<string>>(),
             cancellationToken: Arg.Any<CancellationToken>())
             .Returns(root);
-        var scanner = new OpcUaScanner(logger);
+        var scanner = new OpcUaScanner();
 
         // Act
         var result = await scanner.ScanAsync(client, new OpcUaScannerOptions { StartingNodeId = string.Empty }, cancellationToken);
@@ -141,7 +137,6 @@ public sealed class OpcUaScannerTests
     [Theory, AutoNSubstituteData]
     public async Task ScanAsync_StartingNodeWithSpaces_ShouldTrimIt(
         IOpcUaClient client,
-        ILogger<OpcUaScanner> logger,
         CancellationToken cancellationToken)
     {
         // Arrange
@@ -161,7 +156,7 @@ public sealed class OpcUaScannerTests
             skippedNodeIds: Arg.Any<ICollection<string>>(),
             cancellationToken: Arg.Any<CancellationToken>())
             .Returns(root);
-        var scanner = new OpcUaScanner(logger);
+        var scanner = new OpcUaScanner();
 
         // Act
         var result = await scanner.ScanAsync(client, new OpcUaScannerOptions { StartingNodeId = "   ns=2;s=Demo.Dynamic.Scalar  " }, cancellationToken);
@@ -186,7 +181,6 @@ public sealed class OpcUaScannerTests
     [Theory, AutoNSubstituteData]
     public async Task ScanAsync_Options_ShouldBePassedToTheClient(
         IOpcUaClient client,
-        ILogger<OpcUaScanner> logger,
         CancellationToken cancellationToken)
     {
         // Arrange
@@ -240,7 +234,7 @@ public sealed class OpcUaScannerTests
             options.ExcludeVariableNodeIds.Add(id);
         }
 
-        var scanner = new OpcUaScanner(logger);
+        var scanner = new OpcUaScanner();
 
         // Act
         var result = await scanner.ScanAsync(client, options, cancellationToken);
@@ -252,7 +246,6 @@ public sealed class OpcUaScannerTests
     [Theory, AutoNSubstituteData]
     public async Task ScanAsync_ClientReadFails_ShouldThrowTheClientsException(
         IOpcUaClient client,
-        ILogger<OpcUaScanner> logger,
         CancellationToken cancellationToken)
     {
         // Arrange
@@ -271,7 +264,7 @@ public sealed class OpcUaScannerTests
             skippedNodeIds: Arg.Any<ICollection<string>>(),
             cancellationToken: Arg.Any<CancellationToken>())
             .ThrowsAsync(new ServiceResultException(StatusCodes.BadUserAccessDenied));
-        var scanner = new OpcUaScanner(logger);
+        var scanner = new OpcUaScanner();
 
         // Act
         var act = () => scanner.ScanAsync(client, new OpcUaScannerOptions { StartingNodeId = "root" }, cancellationToken);
@@ -283,7 +276,6 @@ public sealed class OpcUaScannerTests
     [Theory, AutoNSubstituteData]
     public async Task ScanAsync_StartingNodeDoesNotExist_ShouldThrowBadNodeIdUnknown(
         IOpcUaClient client,
-        ILogger<OpcUaScanner> logger,
         CancellationToken cancellationToken)
     {
         // Arrange
@@ -302,7 +294,7 @@ public sealed class OpcUaScannerTests
             skippedNodeIds: Arg.Any<ICollection<string>>(),
             cancellationToken: Arg.Any<CancellationToken>())
             .Returns((NodeObject?)null);
-        var scanner = new OpcUaScanner(logger);
+        var scanner = new OpcUaScanner();
 
         // Act
         var act = () => scanner.ScanAsync(client, new OpcUaScannerOptions { StartingNodeId = "ns=2;s=DoesNotExist" }, cancellationToken);
@@ -314,7 +306,6 @@ public sealed class OpcUaScannerTests
     [Theory, AutoNSubstituteData]
     public async Task ScanAsync_StartingNodeIsAVariable_ShouldScanItAsAVariable(
         IOpcUaClient client,
-        ILogger<OpcUaScanner> logger,
         CancellationToken cancellationToken)
     {
         // Arrange
@@ -343,7 +334,7 @@ public sealed class OpcUaScannerTests
                 cancellationToken: Arg.Any<CancellationToken>())
             .Returns(variable);
 
-        var scanner = new OpcUaScanner(logger);
+        var scanner = new OpcUaScanner();
 
         // Act
         var result = await scanner.ScanAsync(client, new OpcUaScannerOptions { StartingNodeId = variable.NodeId }, cancellationToken);
@@ -355,7 +346,6 @@ public sealed class OpcUaScannerTests
     [Theory, AutoNSubstituteData]
     public async Task ScanAsync_NodesSkippedByTheClient_ShouldReturnTheirIds(
         IOpcUaClient client,
-        ILogger<OpcUaScanner> logger,
         CancellationToken cancellationToken)
     {
         // Arrange
@@ -380,7 +370,7 @@ public sealed class OpcUaScannerTests
             return root;
         });
 
-        var scanner = new OpcUaScanner(logger);
+        var scanner = new OpcUaScanner();
 
         // Act
         var result = await scanner.ScanAsync(client, new OpcUaScannerOptions { StartingNodeId = root.NodeId }, cancellationToken);

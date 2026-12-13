@@ -21,8 +21,8 @@ internal sealed class OpcUaClientFactory
     /// <returns>The client; the caller disposes it.</returns>
     public IOpcUaClient Create(OpcUaBaseCommandSettings settings)
         => new OpcUaClient(
-            loggerFactory.CreateLogger<OpcUaClient>(),
-            new OptionsWrapper<OpcUaSecurityOptions>(CreateSecurityOptions(settings)));
+            new OptionsWrapper<OpcUaSecurityOptions>(CreateSecurityOptions(settings)),
+            loggerFactory);
 
     /// <summary>
     /// Maps the command's certificate settings to the client's security options.

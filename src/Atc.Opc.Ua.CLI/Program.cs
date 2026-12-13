@@ -17,6 +17,9 @@ public static class Program
 
         var serviceCollection = ServiceCollectionFactory.Create(consoleLoggerConfiguration);
 
+        // The OPC UA stack logs under its own categories, e.g. Opc.Ua.CertificateManager: show only its warnings and errors.
+        serviceCollection.AddLogging(builder => builder.AddFilter("Opc.Ua", LogLevel.Warning));
+
         serviceCollection.AddSingleton<OpcUaClientFactory>();
         serviceCollection.AddTransient<IOpcUaScanner, OpcUaScanner>();
         serviceCollection.AddTransient<IOpcUaNodeBrowser, OpcUaNodeBrowser>();

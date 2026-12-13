@@ -11,7 +11,7 @@ public sealed class OpcUaClientReadDepthTests
     public async Task ReadNodeVariableAsync_NegativeVariableDepth_ShouldThrowNamingTheDepth()
     {
         // Arrange
-        using var client = new OpcUaClient(NullLogger<OpcUaClient>.Instance);
+        using var client = new OpcUaClient();
 
         // Act
         var act = () => client.ReadNodeVariableAsync(NodeId, includeSampleValue: false, nodeVariableReadDepth: -1, cancellationToken: TestContext.Current.CancellationToken);
@@ -25,7 +25,7 @@ public sealed class OpcUaClientReadDepthTests
     public async Task ReadNodeVariablesAsync_NegativeVariableDepth_ShouldThrowNamingTheDepth()
     {
         // Arrange
-        using var client = new OpcUaClient(NullLogger<OpcUaClient>.Instance);
+        using var client = new OpcUaClient();
 
         // Act
         var act = () => client.ReadNodeVariablesAsync([NodeId], includeSampleValues: false, nodeVariableReadDepth: -1, TestContext.Current.CancellationToken);
@@ -44,7 +44,7 @@ public sealed class OpcUaClientReadDepthTests
         string expectedParameterName)
     {
         // Arrange
-        using var client = new OpcUaClient(NullLogger<OpcUaClient>.Instance);
+        using var client = new OpcUaClient();
 
         // Act
         var act = () => client.ReadNodeObjectAsync(

@@ -66,7 +66,6 @@ public static class Program
 
         // Short keep-alive settings, so a lost connection is noticed within seconds.
         using var client = new OpcUaClient(
-            loggerFactory.CreateLogger<OpcUaClient>(),
             new OptionsWrapper<OpcUaSecurityOptions>(new OpcUaSecurityOptions()),
             new OptionsWrapper<OpcUaClientOptions>(new OpcUaClientOptions()),
             new OptionsWrapper<OpcUaClientKeepAliveOptions>(new OpcUaClientKeepAliveOptions
@@ -74,7 +73,8 @@ public static class Program
                 IntervalMilliseconds = 2000,
                 MaxFailuresBeforeReconnect = 2,
                 ReconnectPeriodMilliseconds = 2000,
-            }));
+            }),
+            loggerFactory);
 
         // 1. Connect
         logger.LogInformation("=== Connecting to {ServerUri} ===", ServerUri);

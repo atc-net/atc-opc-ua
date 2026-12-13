@@ -20,7 +20,7 @@ public static class Program
     ];
 
     private static ILogger<OpcUaClient>? clientLogger;
-    private static ILogger<OpcUaScanner>? scannerLogger;
+    private static ILoggerFactory? loggingFactory;
 
     public static async Task Main(string[] args)
     {
@@ -30,13 +30,12 @@ public static class Program
                 .AddConsole())
             .BuildServiceProvider();
 
-        var loggingFactory = serviceProvider.GetRequiredService<ILoggerFactory>();
+        loggingFactory = serviceProvider.GetRequiredService<ILoggerFactory>();
         clientLogger = loggingFactory.CreateLogger<OpcUaClient>();
-        scannerLogger = loggingFactory.CreateLogger<OpcUaScanner>();
 
         using var cts = new CancellationTokenSource();
 
-        using var client = new OpcUaClient(clientLogger);
+        using var client = new OpcUaClient(loggingFactory);
         await client.ConnectAsync(ServerUri, UserName!, Password!, cts.Token);
 
         await DemoReadEnumDataTypesAsync(client, cts.Token);
@@ -119,7 +118,7 @@ public static class Program
     {
         clientLogger!.LogInformation("=== Scanning with Variable Node ID Filter ===");
 
-        var scanner = new OpcUaScanner(scannerLogger!);
+        var scanner = new OpcUaScanner(loggingFactory);
         var options = new OpcUaScannerOptions
         {
             StartingNodeId = "i=85", // ObjectsFolder

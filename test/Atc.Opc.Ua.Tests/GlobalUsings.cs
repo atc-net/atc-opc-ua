@@ -20,7 +20,6 @@ global using Atc.Opc.Ua.Tests.Snapshots.Support;
 global using AwesomeAssertions;
 global using DotNet.Testcontainers.Builders;
 global using DotNet.Testcontainers.Containers;
-global using Microsoft.Extensions.Logging;
 global using Microsoft.Extensions.Logging.Abstractions;
 global using Microsoft.Extensions.Options;
 global using NSubstitute.ExceptionExtensions;

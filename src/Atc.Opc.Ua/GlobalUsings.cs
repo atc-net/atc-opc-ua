@@ -14,6 +14,7 @@ global using Atc.Opc.Ua.Protocol.Runtime;
 global using Atc.Opc.Ua.Resolvers;
 global using Atc.Opc.Ua.Services;
 global using Microsoft.Extensions.Logging;
+global using Microsoft.Extensions.Logging.Abstractions;
 global using Microsoft.Extensions.Options;
 global using Opc.Ua;
 global using Opc.Ua.Client;

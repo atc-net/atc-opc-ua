@@ -123,7 +123,7 @@ public sealed class OpcUaScannerTreeTests(PlcSimulator simulator) : IClassFixtur
     }
 
     private Task<NodeScanResult> ScanAsync(OpcUaScannerOptions options)
-        => new OpcUaScanner(NullLogger<OpcUaScanner>.Instance).ScanAsync(
+        => new OpcUaScanner().ScanAsync(
             simulator.Client,
             options,
             TestContext.Current.CancellationToken);

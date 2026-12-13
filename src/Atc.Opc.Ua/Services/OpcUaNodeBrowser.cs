@@ -15,9 +15,9 @@ public partial class OpcUaNodeBrowser : IOpcUaNodeBrowser
     /// <summary>
     /// Initializes a new instance of the <see cref="OpcUaNodeBrowser"/> class.
     /// </summary>
-    /// <param name="logger">The logger.</param>
-    public OpcUaNodeBrowser(ILogger<OpcUaNodeBrowser> logger)
-        => this.logger = logger;
+    /// <param name="loggerFactory">The loggers, or <see langword="null"/> for no logging.</param>
+    public OpcUaNodeBrowser(ILoggerFactory? loggerFactory = null)
+        => logger = (loggerFactory ?? NullLoggerFactory.Instance).CreateLogger<OpcUaNodeBrowser>();
 
     /// <inheritdoc/>
     public Task<IList<NodeBrowseResult>> BrowseChildrenAsync(

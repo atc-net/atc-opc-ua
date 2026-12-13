@@ -14,7 +14,7 @@ public abstract class SimulatorFixture : IAsyncLifetime
     /// <summary>
     /// Gets the client, connected to the simulator.
     /// </summary>
-    public OpcUaClient Client { get; } = new(NullLogger<OpcUaClient>.Instance);
+    public OpcUaClient Client { get; } = new();
 
     /// <summary>
     /// Gets the client's session, for reading values as the server sends them.

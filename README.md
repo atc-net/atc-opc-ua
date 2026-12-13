@@ -67,7 +67,7 @@ using Atc.Opc.Ua.Services;
 using Microsoft.Extensions.Logging;
 
 using var loggerFactory = LoggerFactory.Create(builder => builder.AddConsole());
-using var client = new OpcUaClient(loggerFactory.CreateLogger<OpcUaClient>());
+using var client = new OpcUaClient(loggerFactory);
 
 await client.ConnectAsync(
     new Uri("opc.tcp://opcuaserver.com:48010"),
@@ -86,6 +86,8 @@ await client.DisconnectAsync(CancellationToken.None);
 ```
 
 A failed call throws, e.g. when the server can't be reached; see [When a call fails](#when-a-call-fails).
+
+The logger factory is optional: `new OpcUaClient()` logs nothing. The client also hands it to the OPC UA stack, whose own log lines use categories that start with `Opc.Ua.`, e.g. `Opc.Ua.CertificateManager`. To see only the stack's warnings and errors, add a filter: `builder.AddFilter("Opc.Ua", LogLevel.Warning)`.
 
 # OpcUaClient
 
@@ -266,7 +268,7 @@ var enumDataTypes = await client.ReadEnumDataTypesAsync(
 Monitor node values with a subscription. The client manages the subscription and its monitored nodes, and raises an event for each value change.
 
 ```csharp
-using var client = new OpcUaClient(logger);
+using var client = new OpcUaClient(loggerFactory);
 await client.ConnectAsync(serverUri, cancellationToken);
 
 // Receive value changes
@@ -665,7 +667,7 @@ What gets logged:
 `IOpcUaNodeBrowser` browses the address space one level at a time, e.g. for a tree view that loads as it expands. It uses a connected `IOpcUaClient`. To read a whole part of the address space at once, see [Scanning the address space](#scanning-the-address-space).
 
 ```csharp
-var browser = new OpcUaNodeBrowser(browserLogger);
+var browser = new OpcUaNodeBrowser(loggerFactory);
 
 // The children of the Objects folder
 var children = await browser.BrowseChildrenAsync(
@@ -695,7 +697,7 @@ if (attributes is not null)
 `IOpcUaScanner` reads a part of the address space into a tree: a starting object with its child objects and variables.
 
 ```csharp
-var scanner = new OpcUaScanner(loggerFactory.CreateLogger<OpcUaScanner>());
+var scanner = new OpcUaScanner(loggerFactory);
 
 var result = await scanner.ScanAsync(
     client,
@@ -1062,6 +1064,18 @@ The output is a table of the enum's members with their Value, Name, DisplayName 
 
 **`ITransportQuotaConfig` is gone.** Nothing in the library used it. The client's transport limits, e.g. the 4 MB message size, are as before.
 
+**`OpcUaClient`, `OpcUaScanner` and `OpcUaNodeBrowser` take an optional `ILoggerFactory`, last,** instead of an `ILogger<T>` first. Pass the factory, or nothing for no logging. With dependency injection, nothing changes.
+
+```csharp
+// 3.x
+var client = new OpcUaClient(loggerFactory.CreateLogger<OpcUaClient>(), securityOptions);
+var scanner = new OpcUaScanner(loggerFactory.CreateLogger<OpcUaScanner>());
+
+// 4.0
+var client = new OpcUaClient(securityOptions, loggerFactory);
+var scanner = new OpcUaScanner(loggerFactory);
+```
+
 **Failures throw instead of returning `(Succeeded, …, ErrorMessage)`.** Every method of `IOpcUaClient`, `IOpcUaScanner` and `IOpcUaNodeBrowser` returns its result, or a `Task`, and throws when it fails; a read returns `null` only for a node that doesn't exist. See [When a call fails](#when-a-call-fails).
 
 ```csharp
@@ -1134,6 +1148,8 @@ var results = await client.ExecuteMethodAsync(parentNodeId, methodNodeId, ["3", 
 **The variable depth counts as documented.** `nodeVariableReadDepth`, the scanner's `VariableDepth` and the CLI's `--variable-depth` and `--node-variable-read-depth` are how many levels of child variables are read below an object's own variables, or below the variable a read starts at. In 3.x, an object read with depth 0 returned none of its variables, and from depth 2 up each level counted twice, so depth 3 read as deep as depth 2. Depths 1 and 2 read the same as before.
 
 **A negative depth throws** an `ArgumentOutOfRangeException` in `ReadNodeVariableAsync`, `ReadNodeVariablesAsync` and `ReadNodeObjectAsync`, as the scanner already did. 3.x read it as 0.
+
+**The OPC UA stack's own log lines reach your logging.** 3.x gave the stack no logger, so its lines were lost, e.g. why a connection failed. They use categories that start with `Opc.Ua.`, so a filter on that prefix sets how many you see. The CLI shows only the stack's warnings and errors.
 
 **Array values are JSON text,** e.g. `[1,2]` and `["a","b;c"]`, in sample values, subscription values and method results. 3.x used `{1|2}`, which couldn't be read back when an element contained `|`. A Byte array is `[1,255]` like any other array, and an XmlElement array holds the elements' XML.
 

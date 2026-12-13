@@ -70,7 +70,7 @@ public sealed class LiveSnapshotTests(OpcPlcSimulator simulator)
         // Arrange
         var cancellationToken = TestContext.Current.CancellationToken;
         using var client = await simulator.ConnectAsync(cancellationToken);
-        var scanner = new OpcUaScanner(NullLogger<OpcUaScanner>.Instance);
+        var scanner = new OpcUaScanner();
         var options = new OpcUaScannerOptions
         {
             ObjectDepth = 10,
@@ -97,7 +97,7 @@ public sealed class LiveSnapshotTests(OpcPlcSimulator simulator)
         var cancellationToken = TestContext.Current.CancellationToken;
         var previous = SnapshotFormat.ReadScanWrittenBy320();
         using var client = await simulator.ConnectAsync(cancellationToken);
-        var scanner = new OpcUaScanner(NullLogger<OpcUaScanner>.Instance);
+        var scanner = new OpcUaScanner();
         var options = new OpcUaScannerOptions
         {
             StartingNodeId = previous.StartingNodeId,

@@ -19,9 +19,7 @@ public sealed class OpcUaClientApplicationUriTests : IDisposable
         };
 
         // Act
-        using var client = new OpcUaClient(
-            NullLogger<OpcUaClient>.Instance,
-            new OptionsWrapper<OpcUaSecurityOptions>(securityOptions));
+        using var client = new OpcUaClient(new OptionsWrapper<OpcUaSecurityOptions>(securityOptions));
 
         // Assert
         Directory.GetFiles(Path.Combine(pkiRootPath, "own", "certs"))

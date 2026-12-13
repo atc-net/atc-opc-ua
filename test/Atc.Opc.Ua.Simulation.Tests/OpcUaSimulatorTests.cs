@@ -214,7 +214,7 @@ public sealed class OpcUaSimulatorTests : IDisposable
         int port,
         CancellationToken cancellationToken)
     {
-        var client = new OpcUaClient(NullLogger<OpcUaClient>.Instance);
+        var client = new OpcUaClient();
 
         try
         {

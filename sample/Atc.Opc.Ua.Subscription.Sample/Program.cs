@@ -17,7 +17,7 @@ public static class Program
     ];
 
     private static ILogger<OpcUaClient>? clientLogger;
-    private static ILogger<OpcUaNodeBrowser>? browserLogger;
+    private static ILoggerFactory? loggingFactory;
 
     public static async Task Main(string[] args)
     {
@@ -27,9 +27,8 @@ public static class Program
                 .AddConsole())
             .BuildServiceProvider();
 
-        var loggingFactory = serviceProvider.GetRequiredService<ILoggerFactory>();
+        loggingFactory = serviceProvider.GetRequiredService<ILoggerFactory>();
         clientLogger = loggingFactory.CreateLogger<OpcUaClient>();
-        browserLogger = loggingFactory.CreateLogger<OpcUaNodeBrowser>();
 
         using var cts = new CancellationTokenSource();
 
@@ -40,7 +39,7 @@ public static class Program
             cts.Cancel();
         };
 
-        using var client = new OpcUaClient(clientLogger);
+        using var client = new OpcUaClient(loggingFactory);
 
         // 1. Connect
         clientLogger.LogInformation("=== Connecting to {ServerUri} ===", ServerUri);
@@ -147,7 +146,7 @@ public static class Program
         var log = clientLogger!;
         log.LogInformation("=== Browsing Root Nodes ===");
 
-        var browser = new OpcUaNodeBrowser(browserLogger!);
+        var browser = new OpcUaNodeBrowser(loggingFactory);
 
         // Browse the Objects folder (i=85)
         var children = await browser.BrowseChildrenAsync(

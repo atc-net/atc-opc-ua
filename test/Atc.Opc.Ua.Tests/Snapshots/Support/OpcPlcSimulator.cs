@@ -56,7 +56,7 @@ public sealed class OpcPlcSimulator : IAsyncLifetime
             Assert.Skip(notRunningReason);
         }
 
-        var client = new OpcUaClient(NullLogger<OpcUaClient>.Instance);
+        var client = new OpcUaClient();
 
         try
         {

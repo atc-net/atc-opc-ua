@@ -65,7 +65,7 @@ public sealed class OpcUaScannerSampleValuesTests(PlcSimulator simulator) : ICla
     /// <returns>Each variable's sample value, by its NodeId.</returns>
     private async Task<Dictionary<string, string>> ScanSampleValuesAsync()
     {
-        var result = await new OpcUaScanner(NullLogger<OpcUaScanner>.Instance).ScanAsync(
+        var result = await new OpcUaScanner().ScanAsync(
             simulator.Client,
             new OpcUaScannerOptions
             {

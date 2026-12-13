@@ -26,7 +26,7 @@ public partial class OpcUaClient : IOpcUaClient
     /// </summary>
     private static readonly TimeSpan StaleSessionCloseTimeout = TimeSpan.FromSeconds(5);
 
-    private readonly StackTelemetryContext telemetry = new(Microsoft.Extensions.Logging.Abstractions.NullLoggerFactory.Instance);
+    private readonly StackTelemetryContext telemetry;
     private readonly ApplicationInstance application;
     private readonly ApplicationConfiguration configuration;
     private readonly OpcUaSecurityOptions securityOptions;
@@ -57,25 +57,28 @@ public partial class OpcUaClient : IOpcUaClient
     /// Initializes a new instance of the <see cref="OpcUaClient"/> class. It sets up the client's certificate, creating
     /// one on the first start, but doesn't connect: call <see cref="ConnectAsync(Uri, CancellationToken)"/> for that.
     /// </summary>
-    /// <param name="logger">The logger.</param>
     /// <param name="opcUaSecurityOptions">Where the certificates are kept, and how the server's certificate is checked.</param>
     /// <param name="opcUaClientOptions">The client's application name and URI, and the session timeout.</param>
     /// <param name="opcUaClientKeepAliveOptions">How the client checks the connection and reconnects.</param>
-    /// <exception cref="ArgumentNullException">An argument, or its <c>Value</c>, is <see langword="null"/>.</exception>
+    /// <param name="loggerFactory">
+    /// The loggers for the client and the OPC UA stack, or <see langword="null"/> for no logging.
+    /// </param>
+    /// <exception cref="ArgumentNullException">An options argument, or its <c>Value</c>, is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><see cref="OpcUaSecurityOptions.ServerCertificateValidation"/> isn't a defined value.</exception>
     /// <exception cref="CertificateValidationException">The client's certificate can't be found or created.</exception>
     public OpcUaClient(
-        ILogger<OpcUaClient> logger,
         IOptions<OpcUaSecurityOptions> opcUaSecurityOptions,
         IOptions<OpcUaClientOptions> opcUaClientOptions,
-        IOptions<OpcUaClientKeepAliveOptions> opcUaClientKeepAliveOptions)
+        IOptions<OpcUaClientKeepAliveOptions> opcUaClientKeepAliveOptions,
+        ILoggerFactory? loggerFactory = null)
     {
-        ArgumentNullException.ThrowIfNull(logger);
         ArgumentNullException.ThrowIfNull(opcUaSecurityOptions);
         ArgumentNullException.ThrowIfNull(opcUaClientOptions);
         ArgumentNullException.ThrowIfNull(opcUaClientKeepAliveOptions);
 
-        this.logger = logger;
+        loggerFactory ??= NullLoggerFactory.Instance;
+        logger = loggerFactory.CreateLogger<OpcUaClient>();
+        telemetry = new StackTelemetryContext(loggerFactory);
         securityOptions = opcUaSecurityOptions.Value ?? throw new ArgumentNullException(nameof(opcUaSecurityOptions));
         clientOptions = opcUaClientOptions.Value ?? throw new ArgumentNullException(nameof(opcUaClientOptions));
         keepAliveOptions = opcUaClientKeepAliveOptions.Value ?? throw new ArgumentNullException(nameof(opcUaClientKeepAliveOptions));
@@ -96,19 +99,23 @@ public partial class OpcUaClient : IOpcUaClient
     /// <summary>
     /// Initializes a new instance of the <see cref="OpcUaClient"/> class with the default client and keep-alive options.
     /// </summary>
-    /// <param name="logger">The logger.</param>
     /// <param name="opcUaSecurityOptions">Where the certificates are kept, and how the server's certificate is checked.</param>
-    /// <exception cref="ArgumentNullException">An argument, or its <c>Value</c>, is <see langword="null"/>.</exception>
+    /// <param name="loggerFactory">
+    /// The loggers for the client and the OPC UA stack, or <see langword="null"/> for no logging.
+    /// </param>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="opcUaSecurityOptions"/>, or its <c>Value</c>, is <see langword="null"/>.
+    /// </exception>
     /// <exception cref="ArgumentException"><see cref="OpcUaSecurityOptions.ServerCertificateValidation"/> isn't a defined value.</exception>
     /// <exception cref="CertificateValidationException">The client's certificate can't be found or created.</exception>
     public OpcUaClient(
-        ILogger<OpcUaClient> logger,
-        IOptions<OpcUaSecurityOptions> opcUaSecurityOptions)
+        IOptions<OpcUaSecurityOptions> opcUaSecurityOptions,
+        ILoggerFactory? loggerFactory = null)
         : this(
-            logger,
             opcUaSecurityOptions,
             new OptionsWrapper<OpcUaClientOptions>(new OpcUaClientOptions()),
-            new OptionsWrapper<OpcUaClientKeepAliveOptions>(new OpcUaClientKeepAliveOptions()))
+            new OptionsWrapper<OpcUaClientKeepAliveOptions>(new OpcUaClientKeepAliveOptions()),
+            loggerFactory)
     {
     }
 
@@ -116,13 +123,14 @@ public partial class OpcUaClient : IOpcUaClient
     /// Initializes a new instance of the <see cref="OpcUaClient"/> class with the default options: the certificates
     /// are kept under <c>opc/pki</c>, and the server's certificate is checked.
     /// </summary>
-    /// <param name="logger">The logger.</param>
-    /// <exception cref="ArgumentNullException"><paramref name="logger"/> is <see langword="null"/>.</exception>
+    /// <param name="loggerFactory">
+    /// The loggers for the client and the OPC UA stack, or <see langword="null"/> for no logging.
+    /// </param>
     /// <exception cref="CertificateValidationException">The client's certificate can't be found or created.</exception>
-    public OpcUaClient(ILogger<OpcUaClient> logger)
+    public OpcUaClient(ILoggerFactory? loggerFactory = null)
         : this(
-            logger,
-            new OptionsWrapper<OpcUaSecurityOptions>(new OpcUaSecurityOptions()))
+            new OptionsWrapper<OpcUaSecurityOptions>(new OpcUaSecurityOptions()),
+            loggerFactory)
     {
     }
 
