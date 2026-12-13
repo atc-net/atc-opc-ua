@@ -10,6 +10,7 @@ global using Atc.Opc.Ua.Simulation.Layout.Resolving;
 global using Atc.Opc.Ua.Simulation.Server;
 global using Atc.Opc.Ua.Simulation.Values;
 global using Microsoft.Extensions.Logging;
+global using Microsoft.Extensions.Logging.Abstractions;
 global using Opc.Ua;
 global using Opc.Ua.Configuration;
 global using Opc.Ua.Server;

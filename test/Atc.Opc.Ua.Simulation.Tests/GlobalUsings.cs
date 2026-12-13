@@ -14,7 +14,6 @@ global using Atc.Opc.Ua.Simulation.Server;
 global using Atc.Opc.Ua.Simulation.Tests.Simulators;
 global using Atc.Opc.Ua.Simulation.Values;
 global using Microsoft.Extensions.Logging;
-global using Microsoft.Extensions.Logging.Abstractions;
 global using Microsoft.Extensions.Logging.Testing;
 global using Microsoft.Extensions.Time.Testing;
 global using Opc.Ua;

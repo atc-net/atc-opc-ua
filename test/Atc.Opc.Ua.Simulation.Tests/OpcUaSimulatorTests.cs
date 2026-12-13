@@ -46,7 +46,7 @@ public sealed class OpcUaSimulatorTests : IDisposable
         // Arrange
         var cancellationToken = TestContext.Current.CancellationToken;
         var options = CreateOptions();
-        await using var simulator = new OpcUaSimulator(options, NullLoggerFactory.Instance);
+        await using var simulator = new OpcUaSimulator(options);
 
         // Act
         await simulator.StartAsync(cancellationToken);
@@ -69,7 +69,7 @@ public sealed class OpcUaSimulatorTests : IDisposable
         // Arrange
         var cancellationToken = TestContext.Current.CancellationToken;
         var options = CreateOptions();
-        await using var simulator = new OpcUaSimulator(options, NullLoggerFactory.Instance);
+        await using var simulator = new OpcUaSimulator(options);
 
         // Act
         await simulator.StartAsync(cancellationToken);
@@ -98,7 +98,7 @@ public sealed class OpcUaSimulatorTests : IDisposable
     {
         // Arrange
         var cancellationToken = TestContext.Current.CancellationToken;
-        await using var simulator = new OpcUaSimulator(CreateOptions(), NullLoggerFactory.Instance);
+        await using var simulator = new OpcUaSimulator(CreateOptions());
         await simulator.StartAsync(cancellationToken);
 
         // Act
@@ -114,7 +114,7 @@ public sealed class OpcUaSimulatorTests : IDisposable
         // Arrange
         var cancellationToken = TestContext.Current.CancellationToken;
         var options = CreateOptions();
-        await using var simulator = new OpcUaSimulator(options, NullLoggerFactory.Instance);
+        await using var simulator = new OpcUaSimulator(options);
         await simulator.StartAsync(cancellationToken);
 
         // Act
@@ -154,7 +154,7 @@ public sealed class OpcUaSimulatorTests : IDisposable
         // Arrange
         var cancellationToken = TestContext.Current.CancellationToken;
         await File.WriteAllTextAsync(LayoutPath, """{ "namespaces": [ "urn:atc:sim:plant" ], "nodes": [ { "object": "Line" } ] }""", cancellationToken);
-        await using var simulator = new OpcUaSimulator(CreateOptions(), NullLoggerFactory.Instance);
+        await using var simulator = new OpcUaSimulator(CreateOptions());
 
         // Act
         var act = () => simulator.StartAsync(cancellationToken);
@@ -170,7 +170,7 @@ public sealed class OpcUaSimulatorTests : IDisposable
         // Arrange
         var cancellationToken = TestContext.Current.CancellationToken;
         var first = CreateOptions();
-        await using (var simulator = new OpcUaSimulator(first, NullLoggerFactory.Instance))
+        await using (var simulator = new OpcUaSimulator(first))
         {
             await simulator.StartAsync(cancellationToken);
         }

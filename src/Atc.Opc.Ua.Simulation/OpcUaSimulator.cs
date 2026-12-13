@@ -39,17 +39,18 @@ public sealed partial class OpcUaSimulator : IAsyncDisposable
     /// Initializes a new instance of the <see cref="OpcUaSimulator"/> class.
     /// </summary>
     /// <param name="options">The simulator's options: its layout file, port, host names and certificate folder.</param>
-    /// <param name="loggerFactory">The loggers for the simulator and the OPC UA stack.</param>
+    /// <param name="loggerFactory">
+    /// The loggers for the simulator and the OPC UA stack, or <see langword="null"/> for no logging.
+    /// </param>
     /// <param name="timeProvider">
     /// The clock for the values' SourceTimestamps; <see langword="null"/> for the system's clock.
     /// </param>
     public OpcUaSimulator(
         OpcUaSimulatorOptions options,
-        ILoggerFactory loggerFactory,
+        ILoggerFactory? loggerFactory = null,
         TimeProvider? timeProvider = null)
     {
         ArgumentNullException.ThrowIfNull(options);
-        ArgumentNullException.ThrowIfNull(loggerFactory);
 
         if (string.IsNullOrWhiteSpace(options.LayoutPath))
         {
@@ -62,6 +63,7 @@ public sealed partial class OpcUaSimulator : IAsyncDisposable
         }
 
         this.options = options;
+        loggerFactory ??= NullLoggerFactory.Instance;
         telemetry = new SimulatorTelemetryContext(loggerFactory);
         logger = loggerFactory.CreateLogger<OpcUaSimulator>();
         this.timeProvider = timeProvider ?? TimeProvider.System;

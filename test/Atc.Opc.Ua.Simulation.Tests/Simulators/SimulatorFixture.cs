@@ -47,7 +47,7 @@ public abstract class SimulatorFixture : IAsyncLifetime
 
         options.HostNames.Add("localhost");
 
-        simulator = new OpcUaSimulator(options, NullLoggerFactory.Instance, Clock);
+        simulator = new OpcUaSimulator(options, timeProvider: Clock);
         await simulator.StartAsync(cancellationToken);
         await Client.ConnectAsync(new Uri($"opc.tcp://localhost:{options.Port}"), cancellationToken);
     }

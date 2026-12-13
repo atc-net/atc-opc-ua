@@ -871,7 +871,7 @@ await simulator.StopAsync(cancellationToken);
 
 `StartAsync` reads the layout before anything else, so a layout with mistakes throws before a port is opened. It returns once clients can connect. `StopAsync` disconnects the clients and frees the port; disposing the simulator does the same.
 
-The start time, the values' SourceTimestamp, comes from the system's clock. To start at a fixed time, e.g. in a test, pass a `TimeProvider` as the third argument: `new OpcUaSimulator(options, loggerFactory, new FakeTimeProvider(startTime))`.
+The start time, the values' SourceTimestamp, comes from the system's clock. To start at a fixed time, e.g. in a test, pass a `TimeProvider`: `new OpcUaSimulator(options, loggerFactory, new FakeTimeProvider(startTime))`. Both are optional: `new OpcUaSimulator(options)` logs nothing and uses the system's clock.
 
 | Option | Default | What it is |
 |---|---|---|
