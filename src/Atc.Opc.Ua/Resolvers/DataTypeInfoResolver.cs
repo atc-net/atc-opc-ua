@@ -203,7 +203,7 @@ internal sealed class DataTypeInfoResolver
         BuiltInType builtInType)
     {
         var typeName = builtInType.ToString();
-        var clrTypeName = StandardDataTypes.GetTypeName(builtInType, ValueRanks.Scalar);
+        var clrTypeName = StandardDataTypes.GetTypeName(builtInType);
 
         var opcUaType = new OpcUaDataType
         {

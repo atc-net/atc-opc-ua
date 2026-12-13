@@ -27,15 +27,4 @@ internal static class ValueRankExtensions
     /// <returns><see langword="true"/> for an array.</returns>
     public static bool IsArray(this int valueRank)
         => valueRank >= ValueRanks.OneOrMoreDimensions;
-
-    /// <summary>
-    /// The number of dimensions of an array: the ValueRank itself, or <c>1</c> for <c>0</c> (one or more dimensions,
-    /// not known how many), as most such arrays have one.
-    /// </summary>
-    /// <param name="valueRank">The ValueRank of an array, see <see cref="IsArray"/>.</param>
-    /// <returns>The number of dimensions.</returns>
-    public static int GetArrayDimensionCount(this int valueRank)
-        => valueRank == ValueRanks.OneOrMoreDimensions
-            ? ValueRanks.OneDimension
-            : valueRank;
 }

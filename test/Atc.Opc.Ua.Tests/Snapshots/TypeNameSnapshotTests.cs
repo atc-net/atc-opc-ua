@@ -40,14 +40,12 @@ public sealed class TypeNameSnapshotTests
                 var dataType = SnapshotStack.Parse(id);
                 var variableNode = SnapshotStack.CreateVariableNode(dataType, isArray);
                 var shape = isArray ? "array " : "scalar";
-                var basic = SnapshotFormat.Try(() => $"{SnapshotFormat.Describe(variableNode.CreateBasicOpcUaDataType())} / {SnapshotFormat.Describe(variableNode.CreateBasicDotNetTypeDescriptor())}");
                 var resolved = await SnapshotFormat.TryAsync(async () =>
                 {
                     var info = await resolver.ResolveAsync(variableNode, session, TestContext.Current.CancellationToken);
                     return $"{SnapshotFormat.Describe(info.OpcUaDataType)} / {SnapshotFormat.Describe(info.DotNetType)}";
                 });
 
-                text.AppendLine(CultureInfo.InvariantCulture, $"  {shape} basic:    {basic}");
                 text.AppendLine(CultureInfo.InvariantCulture, $"  {shape} resolver: {resolved}");
             }
         }

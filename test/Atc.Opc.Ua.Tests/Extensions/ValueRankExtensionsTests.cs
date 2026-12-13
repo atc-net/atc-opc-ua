@@ -13,14 +13,4 @@ public sealed class ValueRankExtensionsTests
         int valueRank,
         bool expected)
         => valueRank.IsArray().Should().Be(expected);
-
-    [Theory]
-    [InlineData(0, 1)]
-    [InlineData(1, 1)]
-    [InlineData(2, 2)]
-    [InlineData(3, 3)]
-    public void GetArrayDimensionCount_ArrayValueRank_ShouldBeTheValueRankOrOneForOneOrMore(
-        int valueRank,
-        int expected)
-        => valueRank.GetArrayDimensionCount().Should().Be(expected);
 }
