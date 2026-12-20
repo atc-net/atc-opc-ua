@@ -1158,6 +1158,8 @@ var results = await client.ExecuteMethodAsync(parentNodeId, methodNodeId, ["3", 
 
 **A variable is an array by its ValueRank.** 3.x read a variable as an array only when the server gave its `ArrayDimensions`, which servers often leave empty, e.g. for an array of any length; such an array was read as a single value. Now `DataTypeOpcUa.IsArray` is `true` and `DataTypeDotnet` is an array type, e.g. `int[]`, so a scan saved with 3.x can show these variables differently from a new one.
 
+**A UriString variable's data type is `String`.** 3.x described a variable of the data type UriString (`i=23751`) as a structure, with the .NET type `object`. Its `DataTypeOpcUa` and `DataTypeDotnet` are now `String` and `string`, as for the other string subtypes, e.g. `LocaleId`.
+
 **Method results are formatted like sample values:** with the invariant culture, dates and times in the round-trip format `O`, and arrays as JSON. 3.x used the machine's culture, and `System.Int32[]` for an array.
 
 **A node without a display name has the `DisplayName` `""`,** instead of `null`.

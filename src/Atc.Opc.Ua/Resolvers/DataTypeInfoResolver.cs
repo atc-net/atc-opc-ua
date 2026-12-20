@@ -111,7 +111,7 @@ internal sealed class DataTypeInfoResolver
         CancellationToken cancellationToken)
     {
         var nodeIdString = dataTypeNodeId.ToString();
-        var builtInType = StandardDataTypes.GetBuiltInType(dataTypeNodeId);
+        var builtInType = TypeInfo.GetBuiltInType(dataTypeNodeId);
 
         // Built-in primitive types can be resolved without server calls
         if (builtInType != BuiltInType.Null)

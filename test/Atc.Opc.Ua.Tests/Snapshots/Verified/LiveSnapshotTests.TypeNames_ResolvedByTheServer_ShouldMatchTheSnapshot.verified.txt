@@ -1361,8 +1361,8 @@ i=23614 DatagramDataSetReaderTransportDataType
   scalar opcua DatagramDataSetReaderTransportDataType 'DatagramDataSetReaderTransportDataType' Structure Numeric:23614 array False / dotnet Complex DatagramDataSetReaderTransportDataType clr 'object'
   array  opcua DatagramDataSetReaderTransportDataType 'DatagramDataSetReaderTransportDataType' Structure Numeric:23614 array True / dotnet Array DatagramDataSetReaderTransportDataType[] clr 'object[]' of (dotnet Complex DatagramDataSetReaderTransportDataType clr 'object')
 i=23751 UriString
-  scalar opcua UriString 'UriString' Structure Numeric:23751 array False / dotnet Complex UriString clr 'object'
-  array  opcua UriString 'UriString' Structure Numeric:23751 array True / dotnet Array UriString[] clr 'object[]' of (dotnet Complex UriString clr 'object')
+  scalar opcua String 'String' Primitive Numeric:23751 array False / dotnet Primitive String clr 'string'
+  array  opcua String 'String' Primitive Numeric:23751 array True / dotnet Array String[] clr 'string[]' of (dotnet Primitive String clr 'string')
 i=24033 ProgramDiagnostic2DataType
   scalar opcua ProgramDiagnostic2DataType 'ProgramDiagnostic2DataType' Structure Numeric:24033 array False / dotnet Complex ProgramDiagnostic2DataType clr 'object'
   array  opcua ProgramDiagnostic2DataType 'ProgramDiagnostic2DataType' Structure Numeric:24033 array True / dotnet Array ProgramDiagnostic2DataType[] clr 'object[]' of (dotnet Complex ProgramDiagnostic2DataType clr 'object')

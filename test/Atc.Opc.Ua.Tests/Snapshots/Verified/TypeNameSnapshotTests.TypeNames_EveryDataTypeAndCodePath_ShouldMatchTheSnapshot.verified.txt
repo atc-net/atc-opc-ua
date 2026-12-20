@@ -1361,8 +1361,8 @@ i=23614 DatagramDataSetReaderTransportDataType
   scalar resolver: opcua i=23614 'i=23614' Unknown Unknown: array False / dotnet Unknown i=23614 clr 'object'
   array  resolver: opcua i=23614 'i=23614' Unknown Unknown: array True / dotnet Array i=23614[] clr 'object[]' of (dotnet Unknown i=23614 clr 'object')
 i=23751 UriString
-  scalar resolver: opcua i=23751 'i=23751' Unknown Unknown: array False / dotnet Unknown i=23751 clr 'object'
-  array  resolver: opcua i=23751 'i=23751' Unknown Unknown: array True / dotnet Array i=23751[] clr 'object[]' of (dotnet Unknown i=23751 clr 'object')
+  scalar resolver: opcua String 'String' Primitive Numeric:23751 array False / dotnet Primitive String clr 'string'
+  array  resolver: opcua String 'String' Primitive Numeric:23751 array True / dotnet Array String[] clr 'string[]' of (dotnet Primitive String clr 'string')
 i=24033 ProgramDiagnostic2DataType
   scalar resolver: opcua i=24033 'i=24033' Unknown Unknown: array False / dotnet Unknown i=24033 clr 'object'
   array  resolver: opcua i=24033 'i=24033' Unknown Unknown: array True / dotnet Array i=24033[] clr 'object[]' of (dotnet Unknown i=24033 clr 'object')
