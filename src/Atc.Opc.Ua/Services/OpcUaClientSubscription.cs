@@ -131,17 +131,7 @@ public partial class OpcUaClient
     {
         ArgumentNullException.ThrowIfNull(nodeIds);
 
-        return RunExclusiveAsync(
-                async () =>
-                {
-                    var results = await SubscribeNodesCoreAsync([.. nodeIds.Select(x => (x, (string?)null))], logEachNode: false, cancellationToken)
-                                  ?? throw new InvalidOperationException(NoActiveSubscriptionMessage);
-
-                    LogSubscriptionNodesSubscribed(results.Count(x => x.Succeeded), results.Count);
-                    return results;
-                },
-                cancellationToken)
-            .NormalizeCancellation(cancellationToken);
+        return InvokeSubscribeToNodesAsync(nodeIds, cancellationToken).NormalizeCancellation(cancellationToken);
     }
 
     /// <inheritdoc/>
@@ -217,7 +207,7 @@ public partial class OpcUaClient
         CancellationToken cancellationToken)
     {
         var results = await RunExclusiveAsync(
-            () => SubscribeNodesCoreAsync([(nodeId, displayName)], logEachNode: true, cancellationToken),
+            () => AddNodesToSubscriptionAsync([(nodeId, displayName)], logEachNode: true, cancellationToken),
             cancellationToken);
 
         var result = results?[0] ?? throw new InvalidOperationException(NoActiveSubscriptionMessage);
@@ -233,6 +223,27 @@ public partial class OpcUaClient
 
         throw new ServiceResultException(result.StatusCode, $"Subscribing to node '{nodeId}' failed: {result.ErrorMessage}.");
     }
+
+    /// <summary>
+    /// Subscribes the nodes, and logs how many the server accepted. A node the server rejects gets its error in the
+    /// results.
+    /// </summary>
+    /// <param name="nodeIds">The nodes to subscribe to.</param>
+    /// <param name="cancellationToken">Cancellation token for the operation.</param>
+    /// <returns>A result per node, in the order of <paramref name="nodeIds"/>.</returns>
+    private Task<IReadOnlyList<NodeSubscriptionResult>> InvokeSubscribeToNodesAsync(
+        IReadOnlyCollection<string> nodeIds,
+        CancellationToken cancellationToken)
+        => RunExclusiveAsync(
+            async () =>
+            {
+                var results = await AddNodesToSubscriptionAsync([.. nodeIds.Select(x => (x, (string?)null))], logEachNode: false, cancellationToken)
+                              ?? throw new InvalidOperationException(NoActiveSubscriptionMessage);
+
+                LogSubscriptionNodesSubscribed(results.Count(x => x.Succeeded), results.Count);
+                return results;
+            },
+            cancellationToken);
 
     /// <summary>
     /// Runs a subscription operation alone, so concurrent calls can't change the subscription at the same time.
@@ -270,16 +281,17 @@ public partial class OpcUaClient
             cancellationToken);
 
     /// <summary>
-    /// Subscribes nodes with three round trips, however many nodes there are: one read of their display name, data type
-    /// and access level, one read of the data type names not seen before (cached per client, so usually skipped), and
-    /// one call that creates all monitored items. A node the server rejects isn't monitored and gets its error.
+    /// Adds the nodes to the active subscription, with three round trips however many nodes there are: one read of
+    /// their display name, data type and access level, one read of the data type names not seen before (cached per
+    /// client, so usually skipped), and one call that creates all monitored items. A node the server rejects isn't
+    /// monitored and gets its error.
     /// When a round trip fails as a whole, e.g. because the connection drops, it throws, and no node stays monitored.
     /// </summary>
     /// <param name="requests">The nodes to subscribe to, each with the display name to use, or <see langword="null"/> for the node's own.</param>
     /// <param name="logEachNode">Whether to log each node; <see langword="false"/> for a batch, which logs one summary instead.</param>
     /// <param name="cancellationToken">Cancellation token for the operation.</param>
     /// <returns>A result per node, in the order of <paramref name="requests"/>, or <see langword="null"/> without an active subscription.</returns>
-    private async Task<IReadOnlyList<NodeSubscriptionResult>?> SubscribeNodesCoreAsync(
+    private async Task<IReadOnlyList<NodeSubscriptionResult>?> AddNodesToSubscriptionAsync(
         IReadOnlyList<(string NodeId, string? DisplayName)> requests,
         bool logEachNode,
         CancellationToken cancellationToken)
