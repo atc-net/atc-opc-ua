@@ -211,7 +211,7 @@ internal static class VariantExtensions
             byte[] bytes => Convert.ToHexString(bytes),
             Uuid uuid => uuid.Guid.ToString(),
             LocalizedText text => text.Text ?? string.Empty,
-            StatusCode statusCode => statusCode.SymbolicId ?? $"0x{statusCode.Code:X8}",
+            StatusCode statusCode => statusCode.ToText(),
             XmlElement xml => xml.OuterXml ?? string.Empty,
             ExtensionObject extensionObject => extensionObject.IsNull ? NullText : extensionObject.ToString() ?? string.Empty,
             Variant inner => inner.ToInvariantString() ?? NullText,

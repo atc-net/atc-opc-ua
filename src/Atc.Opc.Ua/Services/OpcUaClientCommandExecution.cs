@@ -74,7 +74,7 @@ public partial class OpcUaClient
         {
             throw new ServiceResultException(
                 statusCode,
-                $"Calling method '{methodNodeId}' on '{parentNodeId}' failed: {GetStatusCodeName(statusCode) ?? $"0x{statusCode:X8}"}.");
+                $"Calling method '{methodNodeId}' on '{parentNodeId}' failed: {new StatusCode(statusCode).ToText()}.");
         }
 
         return MethodArgumentMapper.ToResults(results[0].OutputArguments.ToList());

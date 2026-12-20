@@ -144,7 +144,7 @@ public partial class OpcUaClient
             return;
         }
 
-        var details = string.Join(", ", failed.Select(x => $"'{x.NodeId}': {GetStatusCodeName(x.Code) ?? $"0x{x.Code:X8}"}"));
+        var details = string.Join(", ", failed.Select(x => $"'{x.NodeId}': {new StatusCode(x.Code).ToText()}"));
         throw new ServiceResultException(failed[0].Code, $"Writing failed for {details}.");
     }
 

@@ -497,7 +497,7 @@ public partial class OpcUaClient
         string nodeId,
         uint statusCode)
     {
-        var error = GetStatusCodeName(statusCode) ?? $"0x{statusCode:X8}";
+        var error = new StatusCode(statusCode).ToText();
         LogSubscriptionNodeRejected(nodeId, error);
         return new NodeSubscriptionResult(nodeId, Succeeded: false, MonitoredItemHandle: 0, statusCode, error);
     }
@@ -624,7 +624,7 @@ public partial class OpcUaClient
                 ServerTimestamp = value.ServerTimestamp.ToTimestamp(),
                 SourceTimestamp = value.SourceTimestamp.ToTimestamp(),
                 StatusCode = value.StatusCode.Code,
-                StatusCodeName = GetStatusCodeName(value.StatusCode.Code),
+                StatusCodeName = value.StatusCode.SymbolicId,
                 DataTypeName = node?.DataTypeName,
                 AccessLevel = node?.AccessLevel,
             };
@@ -636,14 +636,6 @@ public partial class OpcUaClient
             LogSubscriptionNotificationError(ex.Message);
         }
     }
-
-    /// <summary>
-    /// The name of a status code, e.g. <c>BadNodeIdUnknown</c>, whatever its info bits.
-    /// </summary>
-    /// <param name="statusCode">The status code, with or without info bits.</param>
-    /// <returns>The name, or <see langword="null"/> for a status code the stack doesn't know.</returns>
-    private static string? GetStatusCodeName(uint statusCode)
-        => new StatusCode(statusCode).SymbolicId;
 
     /// <summary>
     /// After a reconnect that needed a new session, the OPC UA stack recreates the subscription and its monitored items

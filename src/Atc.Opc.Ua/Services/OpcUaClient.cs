@@ -288,7 +288,7 @@ public partial class OpcUaClient : IOpcUaClient
             // hint was logged yet.
             LogServerCertificateRefusedWithoutHandler(
                 serverUri.AbsoluteUri,
-                error.SymbolicId ?? error.ToString(),
+                error.ToText(),
                 ServerCertificateValidationPolicy.GetHint(error, refused: true, securityOptions));
 
             throw;
@@ -371,7 +371,7 @@ public partial class OpcUaClient : IOpcUaClient
 
         var subject = certificate.Subject;
         var thumbprint = certificate.Thumbprint;
-        var statusCode = error.SymbolicId ?? error.ToString();
+        var statusCode = error.ToText();
 
         switch (decision)
         {
