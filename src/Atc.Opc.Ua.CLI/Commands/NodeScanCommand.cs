@@ -83,45 +83,11 @@ internal sealed class NodeScanCommand : AsyncCommand<ScanNodeCommandSettings>
     /// </summary>
     /// <param name="root">Root node (object or variable).</param>
     /// <returns>(objects, variables)</returns>
-    /// <exception cref="ArgumentNullException">If <paramref name="root"/> is null.</exception>
-    private static (int TotalObjectCount, int TotalVariableCount) CountNodes(
+    internal static (int TotalObjectCount, int TotalVariableCount) CountNodes(
         NodeBase root)
     {
-        var objectCount = 0;
-        var variableCount = 0;
+        var nodes = root.SelfAndDescendants().ToList();
 
-        var stack = new Stack<NodeBase>();
-        stack.Push(root);
-
-        while (stack.Count > 0)
-        {
-            var node = stack.Pop();
-
-            switch (node)
-            {
-                case NodeObject o:
-                {
-                    objectCount++;
-                    foreach (var childObj in o.NodeObjects)
-                    {
-                        stack.Push(childObj);
-                    }
-
-                    break;
-                }
-
-                case NodeVariable:
-                    variableCount++;
-                    break;
-            }
-
-            // Variables can exist under both objects and variables.
-            foreach (var childVar in node.NodeVariables)
-            {
-                stack.Push(childVar);
-            }
-        }
-
-        return (objectCount, variableCount);
+        return (nodes.OfType<NodeObject>().Count(), nodes.OfType<NodeVariable>().Count());
     }
 }
