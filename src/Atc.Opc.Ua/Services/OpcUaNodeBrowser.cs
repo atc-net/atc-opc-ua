@@ -75,7 +75,7 @@ public partial class OpcUaNodeBrowser : IOpcUaNodeBrowser
 
         foreach (var reference in references.ToList())
         {
-            var nodeClass = MapNodeClass(reference.NodeClass);
+            var nodeClass = reference.NodeClass.ToNodeClassType();
             var nodeIdStr = reference.NodeId.ToString();
 
             var browseResult = new NodeBrowseResult
@@ -137,7 +137,7 @@ public partial class OpcUaNodeBrowser : IOpcUaNodeBrowser
             NodeId = nodeId,
             DisplayName = node.DisplayName.Text ?? string.Empty,
             BrowseName = node.BrowseName.Name ?? string.Empty,
-            NodeClass = MapNodeClass(node.NodeClass),
+            NodeClass = node.NodeClass.ToNodeClassType(),
             Description = node.Description.Text,
         };
 
@@ -229,18 +229,4 @@ public partial class OpcUaNodeBrowser : IOpcUaNodeBrowser
 
         return null;
     }
-
-    private static NodeClassType MapNodeClass(NodeClass nodeClass)
-        => nodeClass switch
-        {
-            NodeClass.Object => NodeClassType.Object,
-            NodeClass.Variable => NodeClassType.Variable,
-            NodeClass.Method => NodeClassType.Method,
-            NodeClass.ObjectType => NodeClassType.ObjectType,
-            NodeClass.VariableType => NodeClassType.VariableType,
-            NodeClass.ReferenceType => NodeClassType.ReferenceType,
-            NodeClass.DataType => NodeClassType.DataType,
-            NodeClass.View => NodeClassType.View,
-            _ => NodeClassType.Unspecified,
-        };
 }

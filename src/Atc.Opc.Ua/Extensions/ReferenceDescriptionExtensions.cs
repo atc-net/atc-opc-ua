@@ -22,7 +22,7 @@ internal static class ReferenceDescriptionExtensions
             ParentNodeId = parentNodeId,
             NodeId = node.NodeId.ToString(),
             NodeIdentifier = node.NodeId.GetIdentifierText(),
-            NodeClass = Enum<NodeClassType>.Parse(node.NodeClass.ToString()),
+            NodeClass = node.NodeClass.ToNodeClassType(),
             DisplayName = node.DisplayName.Text ?? string.Empty,
         };
     }
