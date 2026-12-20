@@ -86,4 +86,21 @@ public sealed class NodeIdExtensionsTests
     [Fact]
     public void GetIdentifierAsString_NullNodeId_ShouldReturnZero()
         => NodeId.Null.GetIdentifierAsString().Should().Be("0");
+
+    [Fact]
+    public void GetIdentifierText_ExpandedNodeIdWithNamespaceUriAndStringId_ShouldReturnTheString()
+    {
+        // Arrange
+        var nodeId = new ExpandedNodeId("Line.Motor", "urn:example:plc");
+
+        // Act
+        var result = nodeId.GetIdentifierText();
+
+        // Assert
+        result.Should().Be("Line.Motor");
+    }
+
+    [Fact]
+    public void GetIdentifierText_ExpandedNodeIdWithNumericId_ShouldReturnTheNumber()
+        => new ExpandedNodeId(3063u).GetIdentifierText().Should().Be("3063");
 }

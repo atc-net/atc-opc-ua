@@ -54,14 +54,7 @@ internal static class NodeIdExtensions
     /// <param name="nodeId">The node id.</param>
     /// <returns>The text, or empty when there's no identifier.</returns>
     internal static string GetIdentifierText(this ExpandedNodeId nodeId)
-        => nodeId.IdType switch
-        {
-            IdType.Numeric => nodeId.TryGetValue(out uint number) ? number.ToString(CultureInfo.InvariantCulture) : string.Empty,
-            IdType.String => nodeId.TryGetValue(out string text) ? text : string.Empty,
-            IdType.Guid => nodeId.TryGetValue(out Guid guid) ? guid.ToString() : string.Empty,
-            IdType.Opaque => OpaqueIdentifierText,
-            _ => string.Empty,
-        };
+        => nodeId.InnerNodeId.GetIdentifierText();
 
     private static string StripQuotes(string text)
         => text.Length > 1 && text[0] == '"' && text[^1] == '"'
