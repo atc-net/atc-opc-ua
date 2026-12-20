@@ -32,10 +32,7 @@ internal sealed record MonitoredNodeAttributes(
         DataValue accessLevel)
         => new(
             displayName.StatusCode.Code,
-            IsGood(displayName) && displayName.WrappedValue.TryGetValue(out LocalizedText text) ? text.Text : null,
-            IsGood(dataType) && dataType.WrappedValue.TryGetValue(out NodeId nodeId) ? nodeId : null,
-            IsGood(accessLevel) && accessLevel.WrappedValue.TryGetValue(out byte level) ? level : null);
-
-    private static bool IsGood(DataValue value)
-        => global::Opc.Ua.StatusCode.IsGood(value.StatusCode);
+            displayName.IsGood && displayName.WrappedValue.TryGetValue(out LocalizedText text) ? text.Text : null,
+            dataType.IsGood && dataType.WrappedValue.TryGetValue(out NodeId nodeId) ? nodeId : null,
+            accessLevel.IsGood && accessLevel.WrappedValue.TryGetValue(out byte level) ? level : null);
 }
