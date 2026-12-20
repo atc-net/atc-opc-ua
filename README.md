@@ -1134,7 +1134,7 @@ var results = await client.ExecuteMethodAsync(parentNodeId, methodNodeId, ["3", 
 
 **`NodeJsonConverter` is gone.** A scan tree saves and reads back with `JsonSerializer` and any options: each node's JSON starts with `"$type": "object"` or `"$type": "variable"`, as before. Remove the `Converters.Add(new NodeJsonConverter())` line. Scan files saved with 3.x read as before.
 
-**`IdTypeExtensions`, `NodeIdExtensions`, `ReferenceDescriptionExtensions`, `VariableNodeExtensions` and `TransportQuotaConfigExtensions` are internal.** They work on the stack's own types, e.g. `NodeId` and `VariableNode`, to fill the client's results and set up its connection, which work as before.
+**`NodeIdExtensions`, `ReferenceDescriptionExtensions`, `VariableNodeExtensions` and `TransportQuotaConfigExtensions` are internal.** They work on the stack's own types, e.g. `NodeId` and `VariableNode`, to fill the client's results and set up its connection, which work as before. `IdTypeExtensions` is gone: instead of `idType.GetIdentifierTypeName()`, use `idType.ToString()`, which gives the same text, e.g. `Numeric`.
 
 **`BrowserFactory` is internal.** It sets up the stack's `Browser` for the client's reads and for `IOpcUaNodeBrowser`, which work as before.
 

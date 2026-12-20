@@ -39,7 +39,7 @@ internal static class SnapshotStack
     /// <param name="nodeId">The node id.</param>
     /// <returns>One line.</returns>
     public static string Describe(NodeId nodeId)
-        => $"{nodeId} | ns {nodeId.NamespaceIndex} | {nodeId.IdType.GetIdentifierTypeName()} | identifier '{nodeId.GetIdentifierText()}' | as string '{nodeId.GetIdentifierAsString()}'";
+        => $"{nodeId} | ns {nodeId.NamespaceIndex} | {nodeId.IdType.ToString()} | identifier '{nodeId.GetIdentifierText()}' | as string '{nodeId.GetIdentifierAsString()}'";
 
     public static VariableNode CreateVariableNode(
         NodeId dataType,
