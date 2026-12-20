@@ -72,31 +72,31 @@ public partial class OpcUaNodeBrowser : IOpcUaNodeBrowser
         var references = await browser.BrowseAsync(NodeIdParser.Parse(parentNodeId, nameof(parentNodeId)), cancellationToken);
 
         var results = new List<NodeBrowseResult>(references.Count);
+        var variables = new List<(NodeBrowseResult Result, NodeId NodeId)>();
 
         foreach (var reference in references.ToList())
         {
             var nodeClass = reference.NodeClass.ToNodeClassType();
-            var nodeIdStr = reference.NodeId.ToString();
 
             var browseResult = new NodeBrowseResult
             {
-                NodeId = nodeIdStr,
+                NodeId = reference.NodeId.ToString(),
                 DisplayName = reference.DisplayName.Text ?? string.Empty,
                 BrowseName = reference.BrowseName.Name ?? string.Empty,
                 NodeClass = nodeClass,
                 HasChildren = nodeClass is NodeClassType.Object or NodeClassType.Variable,
             };
 
-            if (nodeClass == NodeClassType.Variable)
-            {
-                browseResult.DataTypeName = await ResolveDataTypeNameAsync(
-                    session,
-                    nodeIdStr,
-                    cancellationToken);
-            }
-
             results.Add(browseResult);
+
+            var nodeId = ExpandedNodeId.ToNodeId(reference.NodeId, session.NamespaceUris);
+            if (nodeClass == NodeClassType.Variable && !nodeId.IsNull)
+            {
+                variables.Add((browseResult, nodeId));
+            }
         }
+
+        await SetDataTypeNamesAsync(session, variables, cancellationToken);
 
         LogBrowseChildrenSucceeded(parentNodeId, results.Count);
         return results;
@@ -188,13 +188,13 @@ public partial class OpcUaNodeBrowser : IOpcUaNodeBrowser
         }
 
         // Resolve data type name
-        var dataTypeNode = variableNode.DataType;
-        if (!dataTypeNode.IsNull)
+        var dataTypeId = variableNode.DataType;
+        if (!dataTypeId.IsNull)
         {
             try
             {
-                var dtNode = await session.ReadNodeAsync(dataTypeNode, cancellationToken);
-                attributes.DataTypeName = dtNode?.DisplayName.Text;
+                var (names, errors) = await session.ReadDisplayNameAsync([dataTypeId], cancellationToken);
+                attributes.DataTypeName = ServiceResult.IsGood(errors[0]) ? names[0] : null;
             }
             catch (Exception ex) when (!cancellationToken.IsCancellationRequested && !ex.IsConnectionFailure())
             {
@@ -208,25 +208,64 @@ public partial class OpcUaNodeBrowser : IOpcUaNodeBrowser
         attributes.IsWritable = (variableNode.AccessLevel & AccessLevels.CurrentWrite) != 0;
     }
 
-    private static async Task<string?> ResolveDataTypeNameAsync(
+    /// <summary>
+    /// Sets the data type name of the variables, best effort: in 2 reads, one for their data types, e.g. <c>i=10</c>,
+    /// and one for the names of those data types, e.g. <c>Float</c>. A name the server can't give stays
+    /// <see langword="null"/>.
+    /// </summary>
+    /// <param name="session">The connected session.</param>
+    /// <param name="variables">The variables, with the node id to read each one's data type from.</param>
+    /// <param name="cancellationToken">Cancellation token for the operation.</param>
+    private static async Task SetDataTypeNamesAsync(
         ISession session,
-        string nodeId,
+        IReadOnlyList<(NodeBrowseResult Result, NodeId NodeId)> variables,
         CancellationToken cancellationToken)
     {
+        if (variables.Count == 0)
+        {
+            return;
+        }
+
         try
         {
-            var node = await session.ReadNodeAsync(NodeIdParser.Parse(nodeId, nameof(nodeId)), cancellationToken);
-            if (node is VariableNode variableNode && !variableNode.DataType.IsNull)
+            // Read 1: the variables, for their data types, e.g. i=10 for Float; NodeId.Null when the server can't give it.
+            var (nodes, _) = await session.ReadNodesAsync(
+                [.. variables.Select(x => x.NodeId)],
+                NodeClass.Variable,
+                ct: cancellationToken);
+
+            var dataTypeIds = new NodeId[variables.Count];
+            for (var i = 0; i < variables.Count; i++)
             {
-                var dtNode = await session.ReadNodeAsync(variableNode.DataType, cancellationToken);
-                return dtNode?.DisplayName.Text;
+                dataTypeIds[i] = nodes[i] is VariableNode variableNode ? variableNode.DataType : NodeId.Null;
+            }
+
+            List<NodeId> distinct = [.. dataTypeIds.Where(x => !x.IsNull).Distinct()];
+            if (distinct.Count == 0)
+            {
+                return;
+            }
+
+            // Read 2: the names of those data types, e.g. Float.
+            var (names, errors) = await session.ReadDisplayNameAsync([.. distinct], cancellationToken);
+
+            var nameById = new Dictionary<NodeId, string>(distinct.Count);
+            for (var i = 0; i < distinct.Count; i++)
+            {
+                if (ServiceResult.IsGood(errors[i]))
+                {
+                    nameById[distinct[i]] = names[i];
+                }
+            }
+
+            for (var i = 0; i < variables.Count; i++)
+            {
+                variables[i].Result.DataTypeName = nameById.GetValueOrDefault(dataTypeIds[i]);
             }
         }
         catch (Exception ex) when (!cancellationToken.IsCancellationRequested && !ex.IsConnectionFailure())
         {
             // Best-effort: data type resolution is not critical for browsing
         }
-
-        return null;
     }
 }

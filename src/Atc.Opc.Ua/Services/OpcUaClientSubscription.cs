@@ -503,7 +503,8 @@ public partial class OpcUaClient
     }
 
     /// <summary>
-    /// Reads the display name, data type and access level of the nodes, in as few reads as the server allows.
+    /// Reads the display name, data type and access level of the nodes, in one read; the stack splits it when the server
+    /// allows fewer nodes per read.
     /// </summary>
     /// <param name="session">The session to read with.</param>
     /// <param name="nodeIds">The nodes to read.</param>
@@ -514,13 +515,25 @@ public partial class OpcUaClient
         IReadOnlyList<NodeId> nodeIds,
         CancellationToken cancellationToken)
     {
+        if (nodeIds.Count == 0)
+        {
+            return [];
+        }
+
         var reads = new List<ReadValueId>(nodeIds.Count * MonitoredNodeAttributes.AttributeIds.Length);
         foreach (var nodeId in nodeIds)
         {
             reads.AddRange(MonitoredNodeAttributes.AttributeIds.Select(x => new ReadValueId { NodeId = nodeId, AttributeId = x }));
         }
 
-        var values = await ReadAsync(session, reads, cancellationToken);
+        var response = await session.ReadAsync(
+            requestHeader: null,
+            maxAge: 0,
+            TimestampsToReturn.Neither,
+            [.. reads],
+            cancellationToken);
+
+        var values = response.Results;
 
         var attributes = new List<MonitoredNodeAttributes>(nodeIds.Count);
         for (var i = 0; i < values.Count; i += MonitoredNodeAttributes.AttributeIds.Length)
@@ -532,7 +545,7 @@ public partial class OpcUaClient
     }
 
     /// <summary>
-    /// Reads the names of data types the client hasn't seen before, in as few reads as the server allows, and caches them.
+    /// Reads the names of data types the client hasn't seen before, in one read, and caches them.
     /// </summary>
     /// <param name="session">The session to read with.</param>
     /// <param name="dataTypeIds">The nodes' data types; <see langword="null"/> for a node whose data type couldn't be read.</param>
@@ -552,46 +565,11 @@ public partial class OpcUaClient
             return;
         }
 
-        List<ReadValueId> reads = [.. unknown.Select(x => new ReadValueId { NodeId = x, AttributeId = Attributes.DisplayName })];
-        var values = await ReadAsync(session, reads, cancellationToken);
+        var (names, errors) = await session.ReadDisplayNameAsync([.. unknown], cancellationToken);
         for (var i = 0; i < unknown.Count; i++)
         {
-            dataTypeNames[unknown[i]] = StatusCode.IsGood(values[i].StatusCode) && values[i].WrappedValue.TryGetValue(out LocalizedText text)
-                ? text.Text
-                : null;
+            dataTypeNames[unknown[i]] = ServiceResult.IsGood(errors[i]) ? names[i] : null;
         }
-    }
-
-    /// <summary>
-    /// Reads the values in chunks of the server's maximum nodes per read, usually a single read.
-    /// </summary>
-    /// <param name="session">The session to read with.</param>
-    /// <param name="reads">The node attributes to read.</param>
-    /// <param name="cancellationToken">Cancellation token for the operation.</param>
-    /// <returns>The values, in the order of <paramref name="reads"/>.</returns>
-    private static async Task<List<DataValue>> ReadAsync(
-        ISession session,
-        List<ReadValueId> reads,
-        CancellationToken cancellationToken)
-    {
-        var maxNodesPerRead = session.OperationLimits?.MaxNodesPerRead is > 0 and var limit
-            ? (int)System.Math.Min(limit, int.MaxValue)
-            : System.Math.Max(reads.Count, 1);
-
-        var values = new List<DataValue>(reads.Count);
-        foreach (var chunk in reads.Chunk(maxNodesPerRead))
-        {
-            var response = await session.ReadAsync(
-                requestHeader: null,
-                maxAge: 0,
-                TimestampsToReturn.Neither,
-                [.. chunk],
-                cancellationToken);
-
-            values.AddRange(response.Results.ToArray() ?? []);
-        }
-
-        return values;
     }
 
     /// <summary>
