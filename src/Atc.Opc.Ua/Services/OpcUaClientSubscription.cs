@@ -324,7 +324,7 @@ public partial class OpcUaClient
         var parsed = new List<(int Index, NodeId NodeId)>(requests.Count);
         for (var i = 0; i < requests.Count; i++)
         {
-            if (NodeIdParser.TryParse(requests[i].NodeId, out var nodeId))
+            if (NodeId.TryParse(requests[i].NodeId, out var nodeId))
             {
                 parsed.Add((i, nodeId));
             }

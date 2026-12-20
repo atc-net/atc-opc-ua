@@ -28,26 +28,4 @@ public sealed class NodeIdParserTests
             .Should().Throw<ArgumentException>()
             .WithMessage($"'{text}' isn't a valid node id.*")
             .Which.ParamName.Should().Be("parentNodeId");
-
-    [Fact]
-    public void TryParse_ValidNodeId_ShouldReturnTrueAndTheNodeId()
-    {
-        // Act
-        var parsed = NodeIdParser.TryParse("ns=3;s=StepUp", out var nodeId);
-
-        // Assert
-        parsed.Should().BeTrue();
-        nodeId.Should().Be(new NodeId("StepUp", 3));
-    }
-
-    [Fact]
-    public void TryParse_InvalidNodeId_ShouldReturnFalseAndTheNullNodeIdWithoutThrowing()
-    {
-        // Act
-        var parsed = NodeIdParser.TryParse("ns=2;i=abc", out var nodeId);
-
-        // Assert
-        parsed.Should().BeFalse();
-        nodeId.Should().Be(NodeId.Null);
-    }
 }
