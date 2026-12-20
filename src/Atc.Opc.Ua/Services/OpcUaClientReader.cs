@@ -547,7 +547,7 @@ public partial class OpcUaClient
                         break;
                     }
 
-                    if (ShouldSkipObject(childNode.NodeId, includeObjectNodeIds, excludeObjectNodeIds))
+                    if (ShouldSkipNode(childNode.NodeId, includeObjectNodeIds, excludeObjectNodeIds))
                     {
                         break;
                     }
@@ -579,7 +579,7 @@ public partial class OpcUaClient
 
                 break;
             case NodeClass.Variable when includeVariables:
-                if (ShouldSkipVariable(result.NodeId.ToString(), includeVariableNodeIds, excludeVariableNodeIds))
+                if (ShouldSkipNode(result.NodeId.ToString(), includeVariableNodeIds, excludeVariableNodeIds))
                 {
                     break;
                 }
@@ -599,18 +599,6 @@ public partial class OpcUaClient
                 return;
         }
     }
-
-    private static bool ShouldSkipObject(
-        string nodeId,
-        IReadOnlyCollection<string>? includeList,
-        IReadOnlyCollection<string>? excludeList)
-        => ShouldSkipNode(nodeId, includeList, excludeList);
-
-    private static bool ShouldSkipVariable(
-        string nodeId,
-        IReadOnlyCollection<string>? includeList,
-        IReadOnlyCollection<string>? excludeList)
-        => ShouldSkipNode(nodeId, includeList, excludeList);
 
     private static bool ShouldSkipNode(
         string nodeId,
