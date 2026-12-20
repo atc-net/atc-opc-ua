@@ -40,38 +40,8 @@ internal sealed class NodeReadDataTypeSingleCommand : AsyncCommand<ReadDataTypeC
                 var enumDataType = await client.ReadEnumDataTypeAsync(nodeId, ct)
                                    ?? throw OpcUaCommandRunner.NodeNotFound(nodeId);
 
-                RenderEnumDataType(enumDataType);
+                enumDataType.Render(logger);
             },
             cancellationToken);
-    }
-
-    private void RenderEnumDataType(OpcUaEnumDataType enumDataType)
-    {
-        logger.LogInformation("Enum DataType: {Name} ({NodeId})", enumDataType.Name, enumDataType.NodeId);
-        logger.LogInformation("HasEnumValues: {HasEnumValues}", enumDataType.HasEnumValues);
-
-        if (!string.IsNullOrEmpty(enumDataType.Description))
-        {
-            logger.LogInformation("Description: {Description}", enumDataType.Description);
-        }
-
-        logger.LogInformation("Members ({Count}):", enumDataType.Members.Count);
-
-        var table = new Table();
-        table.AddColumn("Value");
-        table.AddColumn("Name");
-        table.AddColumn("DisplayName");
-        table.AddColumn("Description");
-
-        foreach (var member in enumDataType.Members.OrderBy(x => x.Value))
-        {
-            table.AddRow(
-                member.Value.ToString(CultureInfo.InvariantCulture),
-                member.Name,
-                member.DisplayName,
-                member.Description);
-        }
-
-        AnsiConsole.Write(table);
     }
 }
