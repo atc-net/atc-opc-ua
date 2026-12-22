@@ -1059,7 +1059,7 @@ The output is a table of the enum's members with their Value, Name, DisplayName 
 
 **The `Microsoft.Extensions` packages are version 11.** The OPC UA stack needs `Microsoft.Extensions.Logging`, `Options`, `Configuration` and `DependencyInjection` 11.0.0, which run on .NET 10. A project that references any of them at 10.x gets a package downgrade error (`NU1605`); reference 11.0.0 instead.
 
-**The OPC UA stack is version 2.0.** 3.x used OPC Foundation's 1.5. Code that only uses this library's own types needs no change. Code that uses the stack's types, e.g. through `IOpcUaClient.Session`, or a `NodeId`, `StatusCode` or `Variant` of its own, may: `NodeId` and `StatusCode` are structs, arrays are `ArrayOf<T>`, and most session calls are async. See the OPC Foundation's [migration guide](https://github.com/OPCFoundation/UA-.NETStandard/tree/2.0.3/docs/migrate/2.0.x).
+**The OPC UA stack is version 2.0.** 3.x used OPC Foundation's 1.5. Code that only uses this library's own types needs no change. Code that uses the stack's types, e.g. through `IOpcUaClient.Session`, or a `NodeId`, `StatusCode` or `Variant` of its own, may: `NodeId` and `StatusCode` are structs, arrays are `ArrayOf<T>`, and most session calls are async. See the OPC Foundation's [migration guide](https://github.com/OPCFoundation/UA-.NETStandard/tree/2.0.4/docs/migrate/2.0.x).
 
 **`ApplicationConfigurationFactory` is internal.** `OpcUaClient` builds the stack's configuration itself. To use the stack directly, use `IOpcUaClient.Session`.
 
@@ -1219,7 +1219,7 @@ With a username and password, the client still connects to a server that offers 
 # Requirements
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)
-- [OPCFoundation.NetStandard.Opc.Ua.Client](https://www.nuget.org/packages/OPCFoundation.NetStandard.Opc.Ua.Client) 2.0.3
+- [OPCFoundation.NetStandard.Opc.Ua.Client](https://www.nuget.org/packages/OPCFoundation.NetStandard.Opc.Ua.Client) 2.0.4
 
 # How to contribute
 

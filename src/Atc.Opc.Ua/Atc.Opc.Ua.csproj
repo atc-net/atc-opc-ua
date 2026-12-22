@@ -14,10 +14,10 @@
 
   <ItemGroup>
     <PackageReference Include="Atc" Version="4.1.0" />
-    <PackageReference Include="Microsoft.Extensions.Options" Version="11.0.0" />
-    <PackageReference Include="OPCFoundation.NetStandard.Opc.Ua.Client" Version="[2.0.3]" />
-    <PackageReference Include="OPCFoundation.NetStandard.Opc.Ua.Client.ComplexTypes" Version="[2.0.3]" />
-    <PackageReference Include="OPCFoundation.NetStandard.Opc.Ua.Configuration" Version="[2.0.3]" />
+    <PackageReference Include="Microsoft.Extensions.Options" Version="11.0.1" />
+    <PackageReference Include="OPCFoundation.NetStandard.Opc.Ua.Client" Version="[2.0.4]" />
+    <PackageReference Include="OPCFoundation.NetStandard.Opc.Ua.Client.ComplexTypes" Version="[2.0.4]" />
+    <PackageReference Include="OPCFoundation.NetStandard.Opc.Ua.Configuration" Version="[2.0.4]" />
   </ItemGroup>
 
   <ItemGroup>
