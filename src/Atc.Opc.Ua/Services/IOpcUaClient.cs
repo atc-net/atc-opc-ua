@@ -288,6 +288,9 @@ public interface IOpcUaClient : IDisposable
     /// <summary>
     /// Writes values to several variables in one call.
     /// </summary>
+    /// <remarks>
+    /// The server writes each value on its own: when it rejects one, the others are still written.
+    /// </remarks>
     /// <param name="nodesToWrite">The variables and their values.</param>
     /// <param name="cancellationToken">Cancellation token for the operation.</param>
     /// <returns>A task that completes when the server accepted every value.</returns>

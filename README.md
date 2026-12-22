@@ -201,7 +201,7 @@ await client.WriteNodeTextAsync(
     "100.5",
     cancellationToken);
 
-// Several variables at once; throws when the server rejects any of the values
+// Several variables at once; throws when the server rejects any of the values, but writes the ones it accepts
 await client.WriteNodesAsync(
     new Dictionary<string, object>(StringComparer.Ordinal)
     {
