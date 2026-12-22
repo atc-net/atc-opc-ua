@@ -13,7 +13,7 @@ public partial class OpcUaClient
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(dataTypeNodeId);
 
-        return InvokeReadEnumDataTypeAsync(dataTypeNodeId.Trim(), cancellationToken).NormalizeCancellation(cancellationToken);
+        return InvokeReadEnumDataTypeAsync(dataTypeNodeId.Trim(), nameof(dataTypeNodeId), cancellationToken).NormalizeCancellation(cancellationToken);
     }
 
     /// <inheritdoc/>
@@ -41,18 +41,20 @@ public partial class OpcUaClient
     /// Reads an enum DataType, trying its DataTypeDefinition, then its EnumValues, then its EnumStrings.
     /// </summary>
     /// <param name="dataTypeNodeId">The DataType node, e.g. <c>i=852</c>.</param>
+    /// <param name="paramName">The public call's parameter that gave the node, for an exception.</param>
     /// <param name="cancellationToken">Cancellation token for the operation.</param>
     /// <returns>The enum DataType, or <see langword="null"/> when the node doesn't exist.</returns>
     /// <exception cref="ArgumentException">The node isn't a DataType, or isn't an enumeration.</exception>
     private async Task<OpcUaEnumDataType?> InvokeReadEnumDataTypeAsync(
         string dataTypeNodeId,
+        string paramName,
         CancellationToken cancellationToken)
     {
         EnsureConnected();
 
         LogSessionReadEnumDataType(dataTypeNodeId);
 
-        var readNode = await ReadNodeOrDefaultAsync(dataTypeNodeId, cancellationToken);
+        var readNode = await ReadNodeOrDefaultAsync(dataTypeNodeId, paramName, cancellationToken);
         if (readNode is null)
         {
             return null;
@@ -60,7 +62,7 @@ public partial class OpcUaClient
 
         if (readNode.NodeClass != NodeClass.DataType)
         {
-            throw WrongNodeClass(dataTypeNodeId, readNode.NodeClass, NodeClass.DataType, nameof(dataTypeNodeId));
+            throw WrongNodeClass(dataTypeNodeId, readNode.NodeClass, NodeClass.DataType, paramName);
         }
 
         var enumDataType = new OpcUaEnumDataType
@@ -72,7 +74,7 @@ public partial class OpcUaClient
         };
 
         var enumMembers = await enumMemberResolver.ResolveAsync(CurrentSession, readNode.NodeId, cancellationToken)
-            ?? throw new ArgumentException($"DataType '{dataTypeNodeId}' isn't an enumeration, or has no enum definition.", nameof(dataTypeNodeId));
+            ?? throw new ArgumentException($"DataType '{dataTypeNodeId}' isn't an enumeration, or has no enum definition.", paramName);
 
         enumDataType.Members = enumMembers.Members;
         enumDataType.HasEnumValues = enumMembers.HasEnumValues;
@@ -96,7 +98,7 @@ public partial class OpcUaClient
         var result = new List<OpcUaEnumDataType>(dataTypeNodeIds.Length);
         foreach (var dataTypeNodeId in dataTypeNodeIds)
         {
-            var enumDataType = await InvokeReadEnumDataTypeAsync(dataTypeNodeId, cancellationToken);
+            var enumDataType = await InvokeReadEnumDataTypeAsync(dataTypeNodeId, nameof(dataTypeNodeIds), cancellationToken);
             if (enumDataType is null)
             {
                 LogSessionNodeLeftOut(dataTypeNodeId);

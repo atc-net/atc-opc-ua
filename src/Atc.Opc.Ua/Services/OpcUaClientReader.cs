@@ -30,7 +30,7 @@ public partial class OpcUaClient
 
         return ReadReportingSkippedNodesAsync(
                 skippedNodeIds,
-                () => InvokeReadNodeVariableAsync(nodeId.Trim(), includeSampleValue, nodeVariableReadDepth, cancellationToken))
+                () => InvokeReadNodeVariableAsync(nodeId.Trim(), nameof(nodeId), includeSampleValue, nodeVariableReadDepth, cancellationToken))
             .NormalizeCancellation(cancellationToken);
     }
 
@@ -149,7 +149,7 @@ public partial class OpcUaClient
 
         LogSessionReadNodeObjectWithMaxDepth(nodeId, nodeObjectReadDepth);
 
-        var readNode = await ReadNodeOrDefaultAsync(nodeId, cancellationToken);
+        var readNode = await ReadNodeOrDefaultAsync(nodeId, nameof(nodeId), cancellationToken);
         if (readNode is null)
         {
             return null;
@@ -203,16 +203,18 @@ public partial class OpcUaClient
     /// Reads a node, or returns <see langword="null"/> when it doesn't exist.
     /// </summary>
     /// <param name="nodeId">The node, e.g. <c>ns=2;s=Demo.Dynamic.Scalar.Float</c>.</param>
+    /// <param name="paramName">The public call's parameter that gave the node, for an exception.</param>
     /// <param name="cancellationToken">Cancellation token for the operation.</param>
     /// <returns>The node, or <see langword="null"/> when the server doesn't know it.</returns>
     /// <exception cref="ArgumentException"><paramref name="nodeId"/> isn't a valid node id.</exception>
     private async Task<Node?> ReadNodeOrDefaultAsync(
         string nodeId,
+        string paramName,
         CancellationToken cancellationToken)
     {
         try
         {
-            var node = await CurrentSession.ReadNodeAsync(NodeIdParser.Parse(nodeId, nameof(nodeId)), cancellationToken);
+            var node = await CurrentSession.ReadNodeAsync(NodeIdParser.Parse(nodeId, paramName), cancellationToken);
             if (node is null)
             {
                 LogSessionNodeNotFound(nodeId);
@@ -227,7 +229,7 @@ public partial class OpcUaClient
         }
         catch (ServiceResultException ex) when (ex.StatusCode == StatusCodes.BadNodeIdInvalid)
         {
-            throw new ArgumentException($"'{nodeId}' isn't a valid node id.", nameof(nodeId), ex);
+            throw new ArgumentException($"'{nodeId}' isn't a valid node id.", paramName, ex);
         }
     }
 
@@ -400,6 +402,7 @@ public partial class OpcUaClient
     /// Invokes the asynchronous read operation for a specified node variable.
     /// </summary>
     /// <param name="nodeId">The identifier of the node.</param>
+    /// <param name="paramName">The public call's parameter that gave the node, for an exception.</param>
     /// <param name="includeSampleValue">Indicates whether to include the sample value of the variable.</param>
     /// <param name="nodeVariableReadDepth">The depth to read the node variable.</param>
     /// <param name="cancellationToken">Cancellation token for the operation</param>
@@ -407,6 +410,7 @@ public partial class OpcUaClient
     [SuppressMessage("Design", "MA0051:Method is too long", Justification = "OK")]
     private async Task<NodeVariable?> InvokeReadNodeVariableAsync(
         string nodeId,
+        string paramName,
         bool includeSampleValue,
         int nodeVariableReadDepth,
         CancellationToken cancellationToken = default)
@@ -415,7 +419,7 @@ public partial class OpcUaClient
 
         LogSessionReadNodeVariable(nodeId);
 
-        var readNode = await ReadNodeOrDefaultAsync(nodeId, cancellationToken);
+        var readNode = await ReadNodeOrDefaultAsync(nodeId, paramName, cancellationToken);
         if (readNode is null)
         {
             return null;
@@ -423,7 +427,7 @@ public partial class OpcUaClient
 
         if (readNode.NodeClass != NodeClass.Variable)
         {
-            throw WrongNodeClass(nodeId, readNode.NodeClass, NodeClass.Variable, nameof(nodeId));
+            throw WrongNodeClass(nodeId, readNode.NodeClass, NodeClass.Variable, paramName);
         }
 
         var browseParentResults = await BrowseBackwardsByNodeIdAsync(nodeId, cancellationToken);
@@ -490,7 +494,7 @@ public partial class OpcUaClient
         var result = new List<NodeVariable>(nodeIds.Length);
         foreach (var nodeId in nodeIds)
         {
-            var nodeVariable = await InvokeReadNodeVariableAsync(nodeId, includeSampleValues, nodeVariableReadDepth, cancellationToken);
+            var nodeVariable = await InvokeReadNodeVariableAsync(nodeId, nameof(nodeIds), includeSampleValues, nodeVariableReadDepth, cancellationToken);
             if (nodeVariable is null)
             {
                 LogSessionNodeLeftOut(nodeId);

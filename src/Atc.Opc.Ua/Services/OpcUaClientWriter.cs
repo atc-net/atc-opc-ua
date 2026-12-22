@@ -75,7 +75,7 @@ public partial class OpcUaClient
     {
         EnsureConnected();
 
-        var node = await ReadNodeOrDefaultAsync(nodeId, cancellationToken)
+        var node = await ReadNodeOrDefaultAsync(nodeId, nameof(nodeId), cancellationToken)
                    ?? throw new ServiceResultException(StatusCodes.BadNodeIdUnknown, $"Node '{nodeId}' doesn't exist.");
 
         if (node is not VariableNode variable)
