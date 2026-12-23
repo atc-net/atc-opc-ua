@@ -138,6 +138,20 @@ public partial class OpcUaClient : IOpcUaClient
         => Session is not null && Session.Connected;
 
     /// <inheritdoc/>
+    public OpcUaConnectionInfo? GetConnectionInfo()
+    {
+        // Read once: a reconnect or a disconnect can change Session between the check and the use.
+        var session = Session;
+        if (session is null || !session.Connected)
+        {
+            return null;
+        }
+
+        var userNameSent = session.Identity?.TokenType == UserTokenType.UserName;
+        return session.Endpoint.ToConnectionInfo(userNameSent, telemetry);
+    }
+
+    /// <inheritdoc/>
     public Task DisconnectAsync(CancellationToken cancellationToken = default)
         => InvokeDisconnectAsync(cancellationToken).NormalizeCancellation(cancellationToken);
 

@@ -542,7 +542,29 @@ The problems the OPC UA stack looks for: the certificate isn't in `trusted/` yet
 
 A CA's revocation list goes next to the CA's certificate, in the same folder. A CA in `issuers/` alone makes nothing trusted.
 
-The CLI's `testconnection` shows which certificate a server presents; see [Server certificates in the CLI](#server-certificates-in-the-cli).
+**Which certificate a server presents.** After `ConnectAsync`, `GetConnectionInfo()` describes the connection: the endpoint with its security mode and policy, the ways the server accepts a user on it, with how a password travels, and the server's certificate: its subject, issuer, validity, key, application URIs and host names, as the certificate writes them. It's `null` when the client isn't connected, so it can't show a certificate the client refused: for that, the warning in the log names it, and it's saved in `rejected/certs/`; or connect once with `Audit` or `AutoAcceptUntrustedCertificates` to look at it.
+
+```csharp
+if (client.GetConnectionInfo() is { } connection)
+{
+    logger.LogInformation(
+        "Connected to {EndpointUrl} ({SecurityMode}, {SecurityPolicy})",
+        connection.EndpointUrl,
+        connection.SecurityMode,
+        connection.SecurityPolicy);
+
+    if (connection.ServerCertificate is { } certificate)
+    {
+        logger.LogInformation(
+            "Server certificate {Subject}, valid to {ValidTo:yyyy-MM-dd}, host names {HostNames}",
+            certificate.Subject,
+            certificate.ValidTo,
+            string.Join(", ", certificate.HostNames));
+    }
+}
+```
+
+The CLI's `testconnection` prints it; see [Server certificates in the CLI](#server-certificates-in-the-cli).
 
 ### Moving to Validate
 

@@ -168,6 +168,13 @@ public interface IOpcUaClient : IDisposable
     bool IsConnected();
 
     /// <summary>
+    /// Describes the connection: the endpoint the session uses, the ways the server accepts a user on it, and the
+    /// certificate the server presents, e.g. to log which endpoint and certificate a connection uses.
+    /// </summary>
+    /// <returns>The connection's description, or <see langword="null"/> when the client isn't connected.</returns>
+    OpcUaConnectionInfo? GetConnectionInfo();
+
+    /// <summary>
     /// Disconnects from the server. Does nothing when the client isn't connected. The session is released even when
     /// closing it on the server fails.
     /// </summary>

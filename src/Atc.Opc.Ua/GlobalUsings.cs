@@ -2,6 +2,7 @@ global using System.Collections.Concurrent;
 global using System.Collections.Frozen;
 global using System.Diagnostics.CodeAnalysis;
 global using System.Globalization;
+global using System.Security.Cryptography.X509Certificates;
 global using System.Text;
 global using System.Text.Json;
 global using Atc.Helpers;
